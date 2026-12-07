@@ -8,7 +8,7 @@
       </v-row>
       <v-row>
         <v-col>
-          <Profile/>
+          <Profile :editing="editing"/>
         </v-col>
       </v-row>
     </v-container>
@@ -28,6 +28,13 @@ export default {
   computed: {
     wikiId: function () {
       return this.$route.params.id
+    },
+  },
+  props: {
+    editing: {
+      type: Boolean,
+      required: false,
+      default: false,
     },
   },
 }

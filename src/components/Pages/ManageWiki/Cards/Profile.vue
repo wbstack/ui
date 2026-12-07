@@ -177,6 +177,7 @@ export default {
   props: ['editing'],
   methods: {
     editProfile () {
+      this.$router.push({ name: 'TabSettingsProfileInnerEdit', params: this.$router.params })
     },
   },
 }

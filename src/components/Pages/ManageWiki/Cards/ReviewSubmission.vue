@@ -4,7 +4,14 @@
     <v-card-title>Submit for review</v-card-title>
     <v-card-text>
       <v-alert type="info" text>This instance is temporary. To keep it, submit it for review by the hosting policy review committee.</v-alert>
-      
+
+      <v-alert type="warning" text>
+        <div class="alert--profile">
+          <span>Fill out your wiki profile before submitting.</span>
+          <v-btn :to="getProfileLink()" small depressed color="black" outlined>Go to Profile</v-btn>
+        </div>
+      </v-alert>
+
       <v-form v-model="isFormValid" ref="reviewForm">
         <div class="text-body-1">
           We require that the structured data hosted on the platform is in the public domain or released under
@@ -62,6 +69,9 @@ export default {
     isFormValid: false,
   }),
   methods: {
+    getProfileLink: function () {
+      return this.$router.resolve({ name: 'TabSettingsProfileInnerEdit', params: this.$router.params }).href
+    },
     submitReview: function () {
       if (this.$refs.reviewForm.validate() === true) {
         // TODO: Consider if we should block form submission until success or failure of the dispatch and show an error?
@@ -76,5 +86,12 @@ export default {
 </script>
 
 <style lang="css" scoped>
-
+.alert--profile {
+  display: flex;
+  flex-flow: row wrap;
+  justify-content: space-between;
+  align-items: center;
+  column-gap: 16px;
+  row-gap: 12px;
+}
 </style>
