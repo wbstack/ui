@@ -2,53 +2,41 @@
 <template>
   <v-card>
     <v-card-title>Submit for review</v-card-title>
-    <v-card-subtitle>
-      This instance is temporary. To keep it, submit it for review by the hosting policy review committee.
-    </v-card-subtitle>
     <v-card-text>
+      <v-alert type="info" text>This instance is temporary. To keep it, submit it for review by the hosting policy review committee.</v-alert>
+      
       <v-form v-model="isFormValid" ref="reviewForm">
-        We need to know some details about your use case. The form to fill out these details is in an
-        <ExternalLink :url="`https://wikimedia.sslsurvey.de/WBC-Hosting-Policy-Review-Submission/?${this.wikiId}`">
-          <span class="font-weight-bold">external survey tool</span>
-        </ExternalLink>.
-        Please submit your answers there and come back to this page.
+        <div class="text-body-1">
+          We require that the structured data hosted on the platform is in the public domain or released under
+          <ExternalLink url="https://creativecommons.org/publicdomain/zero/1.0/">CC0</ExternalLink>, and the license
+          for the text in other namespaces allows commercial and non-commercial use and derivatives.
+        </div>
 
-      <RequiredCheckbox>
-        I confirm that I have filled out the questionnaire for this Wikibase in the external tool.
-      </RequiredCheckbox>
-      We require that the structured data hosted on the platform is in the public domain or released under
-      <ExternalLink url="https://creativecommons.org/publicdomain/zero/1.0/">CC0</ExternalLink>, and the license
-      for the text in other namespaces allows commercial and non-commercial use and derivatives.
-
-      <RequiredCheckbox>
+        <RequiredCheckbox hide-details>
           I confirm that the licensing rules for this Wikibase are compliant with the requirements above and described on the
           <ExternalLink class="mx-1" :url="`https://${this.$store.state.wikis.currentWikiDomain}/wiki/Project:Copyrights`">
             <span>Project:Copyrights</span>
           </ExternalLink>
           page.
-      </RequiredCheckbox>
-      Visitors to your Wikibase should be able to understand what your project is about and whether they are welcome to contribute,
-      reuse or refer to this data. We require making this clear in the information on the
-      <ExternalLink :url="`https://${this.$store.state.wikis.currentWikiDomain}/wiki/Main_Page`">main</ExternalLink>
-      or
-      <ExternalLink :url="`https://${this.$store.state.wikis.currentWikiDomain}/wiki/Project:About`">Project:About</ExternalLink>
-      page.
+        </RequiredCheckbox>
 
-      <RequiredCheckbox>
+        <div class="text-body-1 mt-4">
+          Visitors to your Wikibase should be able to understand what your project is about and whether they are welcome to contribute,
+          reuse or refer to this data. We require making this clear in the information on the
+          <ExternalLink :url="`https://${this.$store.state.wikis.currentWikiDomain}/wiki/Main_Page`">main</ExternalLink>
+          or <ExternalLink :url="`https://${this.$store.state.wikis.currentWikiDomain}/wiki/Project:About`">Project:About</ExternalLink>
+          page.
+        </div>
+
+      <RequiredCheckbox hide-details>
         I confirm that the information describing the project to external users is visible on my Wikibase.
       </RequiredCheckbox>
 
-      <RequiredCheckbox>
+      <RequiredCheckbox hide-details>
         I confirm that I intend to take further care of the instance and ensure its compliance with Wikibase
         Cloud policies, stay reachable or pass my responsibilities over to another manager with Terms of
         Use-based responsibility.
       </RequiredCheckbox>
-
-      <!--TODO: consider if we should use a length validation rule rather than limit using maxlength for better UX.
-      We would then need to also update the action text -->
-      <v-textarea v-model="additionalInformation" outlined maxlength="1000" counter="1000" no-resize
-      placeholder="Feel free to pass on any additional information to the review committee to support your submission."
-      />
       </v-form>
     </v-card-text>
     <v-card-actions>
@@ -71,7 +59,6 @@ export default {
     RequiredCheckbox,
   },
   data: () => ({
-    additionalInformation: '',
     isFormValid: false,
   }),
   methods: {
@@ -81,7 +68,6 @@ export default {
         // there is no spec for this unhappy path right now.
         this.$store.dispatch('submitWikiForReview', {
           wikiId: this.wikiId,
-          additionalInformation: this.additionalInformation,
         })
       }
     },
