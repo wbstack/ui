@@ -52,10 +52,7 @@
       </v-form>
     </v-card-text>
     <v-card-actions>
-      <span v-if="!isFormValid">Tick all four confirmations to submit.</span>
-      <span v-if="isFormValid">Ready to submit.</span>
-      <v-spacer/>
-      <v-btn color="primary" v-on:click="submitReview">Submit for Review</v-btn>
+      <v-btn color="primary" v-on:click="submitReview" :disabled="!isFormValid">Submit for Review</v-btn>
     </v-card-actions>
   </v-card>
 </template>
