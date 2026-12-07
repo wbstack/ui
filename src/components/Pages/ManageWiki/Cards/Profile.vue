@@ -144,9 +144,7 @@ Perspectives or histories that existing institutions (academia, museums, encyclo
           <div class="text-caption mt-2">
             This consent may be withdrawn in writing at any time with future effect. If necessary, please send your notice of withdrawal to: Wikimedia Deutschland e.V., Tempelhofer Ufer 23-24, 10963 Berlin; email: <a href="mailto:datenschutz@wikimedia.de">datenschutz@wikimedia.de</a>.
           </div>
-
         </div>
-
       </div>
     </v-card-text>
 
