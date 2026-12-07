@@ -1,9 +1,6 @@
 <template>
   <div>
-    <p>
-      <span class="text-body-1 font-weight-bold">{{ title }}</span>
-      <span v-if="!required" class="font-weight-light text-body-2"> (optional)</span>
-    </p>
+    <QuestionHeader :title="title" :required="required"/>
     <div class="text-body-2">
       <slot name="body"></slot>
     </div>
@@ -26,9 +23,11 @@
 
 <script>
 import ProfileQuestion from '@/mixins/ProfileQuestion'
+import QuestionHeader from '@/components/Pages/ManageWiki/Profile/QuestionHeader.vue'
 
 export default {
   name: 'TextQuestion',
+  components: { QuestionHeader },
   mixins: [ProfileQuestion],
   props: {
     placeholder: {
