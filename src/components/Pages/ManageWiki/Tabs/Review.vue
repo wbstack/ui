@@ -1,7 +1,9 @@
 <template>
   <v-main>
-    <ReviewSubmission v-if="reviews.length === 0" :wiki-id="id"/>
-    <ReviewsView v-if="reviews.length > 0" :submittedDate="reviews[0].created_at"></ReviewsView>
+    <v-container>
+      <ReviewSubmission v-if="reviews.length === 0" :wiki-id="id"/>
+      <ReviewsView v-if="reviews.length > 0" :submittedDate="reviews[0].created_at"></ReviewsView>
+    </v-container>
   </v-main>
 </template>
 
