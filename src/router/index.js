@@ -170,6 +170,17 @@ const router = new Router({
           name: 'TabSettingsProfileInner',
         },
         {
+          path: 'profile/edit',
+          component: ManageProfile,
+          meta: {
+            requiresAuth: true,
+          },
+          props: {
+            editing: true,
+          },
+          name: 'TabSettingsProfileInnerEdit',
+        },
+        {
           path: 'settings',
           component: ManageWiki,
           meta: {
