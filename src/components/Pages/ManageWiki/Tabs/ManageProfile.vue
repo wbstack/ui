@@ -8,7 +8,7 @@
       </v-row>
       <v-row>
         <v-col>
-          <Profile :editing="editing"/>
+          <Questionnaire :editing="editing"/>
         </v-col>
       </v-row>
     </v-container>
@@ -17,13 +17,13 @@
 
 <script>
 import Details from '~/components/Pages/ManageWiki/Cards/Details'
-import Profile from '@/components/Pages/ManageWiki/Cards/Profile.vue'
+import Questionnaire from '@/components/Pages/ManageWiki/Cards/Questionnaire.vue'
 
 export default {
   name: 'ManageWiki',
   components: {
     Details,
-    Profile,
+    Questionnaire,
   },
   computed: {
     wikiId: function () {

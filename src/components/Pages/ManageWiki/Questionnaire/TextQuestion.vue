@@ -23,7 +23,7 @@
 
 <script>
 import ProfileQuestion from '@/mixins/ProfileQuestion'
-import QuestionHeader from '@/components/Pages/ManageWiki/Profile/QuestionHeader.vue'
+import QuestionHeader from '@/components/Pages/ManageWiki/Questionnaire/QuestionHeader.vue'
 
 export default {
   name: 'TextQuestion',

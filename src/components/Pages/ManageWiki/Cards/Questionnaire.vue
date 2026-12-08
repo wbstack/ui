@@ -159,13 +159,13 @@ Perspectives or histories that existing institutions (academia, museums, encyclo
 </template>
 
 <script>
-import RadioQuestion from '@/components/Pages/ManageWiki/Profile/RadioQuestion.vue'
-import TextQuestion from '@/components/Pages/ManageWiki/Profile/TextQuestion.vue'
-import RadioQuestionOption from '@/components/Pages/ManageWiki/Profile/RadioQuestionOption.vue'
+import RadioQuestion from '@/components/Pages/ManageWiki/Questionnaire/RadioQuestion.vue'
+import TextQuestion from '@/components/Pages/ManageWiki/Questionnaire/TextQuestion.vue'
+import RadioQuestionOption from '@/components/Pages/ManageWiki/Questionnaire/RadioQuestionOption.vue'
 import RequiredCheckbox from '@/components/Components/RequiredCheckbox.vue'
 
 export default {
-  name: 'Profile',
+  name: 'Questionnaire',
   components: {
     RequiredCheckbox,
     RadioQuestionOption,
