@@ -12,6 +12,7 @@
         <RadioQuestion
           title="Is the data in this Wikibase intended for reuse by other people?"
           :editable="editing"
+          v-model="response.reuse_intention"
           required
         >
           <template #body>
@@ -63,6 +64,7 @@
 - I am building a tool for data import into Wikibase and using this Wikibase as an experimentation ground.\n\n`"
           required
           validation-message="Please provide the intended purpose of this Wikibase in oder to submit it for review."
+          v-model="response.purpose"
           :editable="editing"
         >
           <template #body>
@@ -75,6 +77,7 @@
         <TextQuestion
           title="Please describe the dataset"
           placeholder="Describe the dataset"
+          v-model="response.dataset_description"
           :editable="editing"
         >
           <template #body>
@@ -89,6 +92,7 @@
         <TextQuestion
           title="Who is the intended audience? How will they benefit from it?"
           placeholder="Describe the intended audience and how they benefit"
+          v-model="response.audience"
           :editable="editing"
         >
           <template #body>
@@ -104,6 +108,7 @@
           placeholder="Describe who will contribute"
           required
           validationMessage="Please provide who will contribute to this Wikibase in oder to submit it for review."
+          v-model="response.contributors"
           :editable="editing"
         >
           <template #body>
@@ -124,6 +129,7 @@
 Knowledge held by a community that has experienced racism, colonization, or other exclusion, and is rarely documented in existing reference works.
 A minority language, oral tradition, or indigenous knowledge system that existing institutions have not documented or preserved.
 Perspectives or histories that existing institutions (academia, museums, encyclopedias) have historically excluded, minimized, or misrepresented.\n\n`"
+          v-model="response.knowledge_equity"
           :editable="editing"
         >
           <template #body>
@@ -138,7 +144,13 @@ Perspectives or histories that existing institutions (academia, museums, encyclo
         </v-alert>
 
         <div v-if="editing">
-          <RequiredCheckbox v-if="editing" class="mt-0" hide-details="auto">
+          <RequiredCheckbox
+            v-if="editing"
+            class="mt-0"
+            hide-details="auto"
+            :disabled="questionnaire.consent_given"
+            v-model="consent"
+          >
             Insofar as I voluntarily provide information here regarding special categories of personal data as defined in art. 9 of the GDPR, I consent to the collection and processing of this data for the purpose of reviewing my Wikibase Cloud instance.
           </RequiredCheckbox>
           <div class="text-caption mt-2">
@@ -172,11 +184,45 @@ export default {
     RadioQuestion,
     TextQuestion,
   },
-  props: ['editing'],
+  props: {
+    editing: {
+      type: Boolean,
+      required: true,
+    },
+    wikiId: {
+      type: [Number, String],
+      required: true,
+    },
+    questionnaire: {
+      type: [Object, null],
+      required: false,
+      default: null,
+    },
+  },
   methods: {
     editProfile () {
       this.$router.push({ name: 'TabSettingsProfileInnerEdit', params: this.$router.params })
     },
+  },
+  computed: {
+    isDirty () {
+      return Object.entries(this.response).some(([key, value]) => this.questionnaire.response?.[key] !== value)
+    },
+  },
+  data () {
+    return {
+      response: {
+        reuse_intention: this.questionnaire.response?.reuse_intention ?? null,
+        purpose: this.questionnaire.response?.purpose ?? '',
+        dataset_description: this.questionnaire.response?.dataset_description ?? '',
+        audience: this.questionnaire.response?.audience ?? '',
+        contributors: this.questionnaire.response?.contributors ?? '',
+        knowledge_equity: this.questionnaire.response?.knowledge_equity ?? '',
+      },
+      isComplete: this.questionnaire.is_complete ?? false,
+      consent: this.questionnaire.consent_given ?? false,
+      saving: false,
+    }
   },
 }
 </script>

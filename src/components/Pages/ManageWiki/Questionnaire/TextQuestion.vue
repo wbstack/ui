@@ -13,6 +13,7 @@
       hide-details="auto"
       :rules="rules"
       :value="value"
+      @input="$emit('input', $event)"
     ></v-textarea>
     <v-sheet v-else color="grey lighten-3 pa-4" rounded>
       <pre class="text-body-2" v-if="value">{{ value }}</pre>

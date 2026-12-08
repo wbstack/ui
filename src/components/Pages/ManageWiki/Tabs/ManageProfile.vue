@@ -8,7 +8,15 @@
       </v-row>
       <v-row>
         <v-col>
-          <Questionnaire :editing="editing"/>
+          <Questionnaire
+            v-if="questionnaire"
+            :wiki-id="this.wikiId"
+            :questionnaire="this.questionnaire"
+            :editing="editing"
+          />
+          <div v-else class="text-center">
+            <v-progress-circular indeterminate color="primary"></v-progress-circular>
+          </div>
         </v-col>
       </v-row>
     </v-container>
@@ -25,9 +33,15 @@ export default {
     Details,
     Questionnaire,
   },
+  created () {
+    this.$store.dispatch('loadWikiQuestionnaire', this.wikiId)
+  },
   computed: {
     wikiId: function () {
       return this.$route.params.id
+    },
+    questionnaire: function () {
+      return this.$store.getters.getQuestionnaireByWikiId(this.wikiId)
     },
   },
   props: {

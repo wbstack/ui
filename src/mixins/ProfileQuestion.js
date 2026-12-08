@@ -15,7 +15,7 @@ export default {
       default: false,
     },
     value: {
-      type: String,
+      type: [String, null],
       required: false,
       default: '',
     },
