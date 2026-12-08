@@ -12,6 +12,7 @@ const getDefaultState = () => {
     currentWikiSettings: null,
     currentWikiDomain: '',
     reviews: {},
+    questionnaires: {},
   }
 }
 
@@ -43,6 +44,9 @@ const getters = {
   hasLoaded: state => state.wikis.status !== '',
   getReviewsByWikiId: (state) => (wikiId) => {
     return state.reviews[Number(wikiId)] ?? []
+  },
+  getQuestionnaireByWikiId: (state) => (wikiId) => {
+    return state.questionnaires[Number(wikiId)] ?? null
   },
 }
 
@@ -174,6 +178,9 @@ const mutations = {
   set_wiki_reviews (state, { wikiId, value }) {
     Vue.set(state.reviews, wikiId, value)
   },
+  set_wiki_questionnaire (state, {wikiId, value }) {
+    Vue.set(state.questionnaires, wikiId, value)
+  },
 }
 
 const actions = {
@@ -284,6 +291,14 @@ const actions = {
   async loadWikiReviews ({ commit }, wikiId) {
     const response = await api.loadWikiReviews(wikiId)
     commit('set_wiki_reviews', { wikiId, value: response })
+  },
+  async loadWikiQuestionnaire ({ commit }, wikiId) {
+    const response = await api.loadWikiQuestionnaire(wikiId)
+    commit('set_wiki_questionnaire', { wikiId, value: response })
+  },
+  async saveWikiQuestionnaire ({ commit }, payload) {
+    const response = await api.saveWikiQuestionnaire(payload)
+    commit('set_wiki_questionnaire', { wikiId: payload.wikiId, value: response })
   },
 }
 

@@ -4,6 +4,7 @@ const myWikis = JSON.parse(localStorage.getItem('msw-myWikis')) || []
 let lastWikiId = (myWikis.length && myWikis[myWikis.length - 1].id) || 0
 let user = makeUser()
 let getEntityImportCalledTimes = 0
+const questionnaires = {} // persist submissions locally
 
 function makeUser (email = 'test@local') {
   return {
@@ -372,5 +373,19 @@ export const handlers = [
   http.get('/api/v1/policies/hosting-policy/upcoming', () => {
     const message = 'Policy not found.'
     return Response.json({ message }, { status: 404 })
+  }),
+
+  http.get('/api/v1/wikis/:wikiId/questionnaire', ({ params }) => {
+    return Response.json({
+      data: questionnaires[params.wikiId] ?? { response: null, consent_given: false, is_complete: false },
+    })
+  }),
+
+  http.post('/api/v1/wikis/:wikiId/questionnaire', async ({ params, request }) => {
+    const { consent, for_review: forReview, ...response } = await request.json()
+    questionnaires[params.wikiId] = { response, consent_given: consent, is_complete: !!consent }
+    return Response.json({
+      data: questionnaires[params.wikiId],
+    })
   }),
 ]
