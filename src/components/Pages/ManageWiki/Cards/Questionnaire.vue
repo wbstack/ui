@@ -224,6 +224,13 @@ export default {
       saving: false,
     }
   },
+  watch: {
+    isDirty: function (newValue, oldValue) {
+      if (newValue !== oldValue) {
+        this.$emit('dirty-change', newValue)
+      }
+    },
+  },
 }
 </script>
 
