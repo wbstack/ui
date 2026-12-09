@@ -177,10 +177,10 @@ export const loadWikiQuestionnaire = async (wikiId) => {
   return data
 }
 
-export const saveWikiQuestionnaire = async ({ wikiId, response, consent, forReview }) => {
+export const saveWikiQuestionnaire = async ({ wikiId, response, consentGiven, forReview }) => {
   const { data: { data } } = await axios.post(`/v1/wikis/${wikiId}/questionnaire`, {
     ...response,
-    consent,
+    consent_given: consentGiven || null,
     for_review: forReview,
   })
   return data

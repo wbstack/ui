@@ -1,7 +1,7 @@
 <template>
     <v-checkbox
       :input-value="checked"
-      :rules="[() => !!checked || '']"
+      :rules="rules"
       required
       @change="onChange"
       v-bind="$attrs"
@@ -20,6 +20,12 @@ export default {
     value: {
       type: Boolean,
       default: false,
+    },
+    rules: {
+      type: Array,
+      default () {
+        return [() => !!this.checked || '']
+      },
     },
   },
   data () {

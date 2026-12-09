@@ -382,8 +382,8 @@ export const handlers = [
   }),
 
   http.post('/api/v1/wikis/:wikiId/questionnaire', async ({ params, request }) => {
-    const { consent, for_review: forReview, ...response } = await request.json()
-    questionnaires[params.wikiId] = { response, consent_given: consent, is_complete: !!consent }
+    const { for_review: forReview, consent_given: consentGiven, ...response } = await request.json()
+    questionnaires[params.wikiId] = { response, consent_given: consentGiven, is_complete: !!consentGiven }
     return Response.json({
       data: questionnaires[params.wikiId],
     })

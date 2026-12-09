@@ -6,14 +6,15 @@
         Keeping your profile up to date helps people find and understand your Wikibase. This is also what the review committee reads when you submit this instance.
       </v-alert>
 
-      <v-btn color="gray" v-if="!editing" @click="editProfile">Edit Profile</v-btn>
+      <v-btn color="gray" v-if="!editing" @click="edit">Edit Profile</v-btn>
 
-      <div class="questions mt-4 text-body-1">
+      <component :is="editing ? 'v-form' : 'div'" ref="form" class="questions mt-4 text-body-1">
         <RadioQuestion
           title="Is the data in this Wikibase intended for reuse by other people?"
           :editable="editing"
           v-model="response.reuse_intention"
           required
+          :error-messages="errors.reuse_intention"
         >
           <template #body>
             <p>
@@ -63,9 +64,9 @@
 - I am refining a dataset before importing it into Wikidata. It can be deleted once I’m done.
 - I am building a tool for data import into Wikibase and using this Wikibase as an experimentation ground.\n\n`"
           required
-          validation-message="Please provide the intended purpose of this Wikibase in oder to submit it for review."
           v-model="response.purpose"
           :editable="editing"
+          :error-messages="errors.purpose"
         >
           <template #body>
             <p>Please describe how you intend to use this Wikibase in more detail (separate questions about the dataset, intended audience and contributors will follow).</p>
@@ -107,9 +108,9 @@
           title="Who will contribute to this Wikibase?"
           placeholder="Describe who will contribute"
           required
-          validationMessage="Please provide who will contribute to this Wikibase in oder to submit it for review."
           v-model="response.contributors"
           :editable="editing"
+          :error-messages="errors.contributors"
         >
           <template #body>
             <p>Please describe the individual, group, or organization that you expect contributing to this project.</p>
@@ -148,8 +149,10 @@ Perspectives or histories that existing institutions (academia, museums, encyclo
             v-if="editing"
             class="mt-0"
             hide-details="auto"
-            :disabled="questionnaire.consent_given"
-            v-model="consent"
+            :disabled="consentDisabled"
+            v-model="consentGiven"
+            :error-messages="errors.consent_given"
+            :rules="[]"
           >
             Insofar as I voluntarily provide information here regarding special categories of personal data as defined in art. 9 of the GDPR, I consent to the collection and processing of this data for the purpose of reviewing my Wikibase Cloud instance.
           </RequiredCheckbox>
@@ -157,28 +160,42 @@ Perspectives or histories that existing institutions (academia, museums, encyclo
             This consent may be withdrawn in writing at any time with future effect. If necessary, please send your notice of withdrawal to: Wikimedia Deutschland e.V., Tempelhofer Ufer 23-24, 10963 Berlin; email: <a href="mailto:datenschutz@wikimedia.de">datenschutz@wikimedia.de</a>.
           </div>
         </div>
-      </div>
+      </component>
     </v-card-text>
 
     <v-card-actions>
       <template v-if="editing">
-        <v-btn color="gray" elevation="0">Save</v-btn>
-        <v-btn color="gray" elevation="0">Save & Continue Review Submission</v-btn>
+        <v-btn color="gray" elevation="0" @click="() => save(false)" :disabled="saving">Save</v-btn>
+        <v-btn color="gray" elevation="0" @click="() => save(true)" :disabled="saving">Save & Continue Review Submission</v-btn>
       </template>
-      <v-btn color="gray" v-else @click="editProfile">Edit Profile</v-btn>
+      <v-btn color="gray" v-else @click="edit">Edit Profile</v-btn>
     </v-card-actions>
+
+    <Message ref="message" />
   </v-card>
 </template>
 
 <script>
+import Message from '@/components/Components/Message.vue'
 import RadioQuestion from '@/components/Pages/ManageWiki/Questionnaire/RadioQuestion.vue'
 import TextQuestion from '@/components/Pages/ManageWiki/Questionnaire/TextQuestion.vue'
 import RadioQuestionOption from '@/components/Pages/ManageWiki/Questionnaire/RadioQuestionOption.vue'
 import RequiredCheckbox from '@/components/Components/RequiredCheckbox.vue'
 
+const REQUIRED = {
+  reuse_intention: 'Please select an option.',
+  purpose: 'Please provide the intended purpose of this Wikibase in order to submit it for review.',
+  contributors: 'Please provide who will contribute to this Wikibase in order to submit it for review.',
+}
+
+function isBlank (value) {
+  return value === null || value === undefined || String(value).trim() === ''
+}
+
 export default {
   name: 'Questionnaire',
   components: {
+    Message,
     RequiredCheckbox,
     RadioQuestionOption,
     RadioQuestion,
@@ -200,13 +217,81 @@ export default {
     },
   },
   methods: {
-    editProfile () {
+    edit () {
       this.$router.push({ name: 'TabSettingsProfileInnerEdit', params: this.$router.params })
+    },
+    async save (forReview) {
+      this.serverErrors = {}
+      this.showRequiredErrors = forReview
+
+      if (forReview && Object.keys(this.errors).length > 0) {
+        this.$refs.message.show('error', 'Please check the highlighted answers.')
+        return
+      }
+
+      this.saving = true
+
+      try {
+        await this.$store.dispatch('saveWikiQuestionnaire', {
+          wikiId: this.wikiId,
+          response: this.response,
+          consentGiven: this.consentGiven,
+          forReview,
+        })
+
+        this.$refs.message.show('success', 'Your Profile has been saved.')
+
+        // delay navigation to prevent discard dialog from showing
+        await this.$nextTick()
+
+        if (forReview) {
+          this.$router.push({ name: 'TabSettingsReviewInner', params: this.$router.params })
+        } else {
+          this.$router.push({ name: 'TabSettingsProfileInner', params: this.$router.params })
+        }
+      } catch (e) {
+        if (e.response?.status === 422) {
+          this.serverErrors = e.response.data.errors
+          this.$refs.message.show('error', 'Please check the highlighted answers.')
+        }
+
+        console.error(e.response)
+        this.$refs.message.show('error', 'Something went wrong with saving your profile. Please try again.')
+      } finally {
+        this.saving = false
+      }
     },
   },
   computed: {
     isDirty () {
-      return Object.entries(this.response).some(([key, value]) => this.questionnaire.response?.[key] !== value)
+      const saved = this.questionnaire.response ?? {}
+      const inputsChanged = Object.entries(this.response)
+        .some(([key, value]) => (saved[key] ?? '') !== (value ?? ''))
+      const consentChanged = this.consentGiven && !this.consentDisabled
+      return inputsChanged || consentChanged
+    },
+    consentDisabled () {
+      return !!this.questionnaire.consent_given
+    },
+    errors () {
+      const clientErrors = {}
+
+      if (this.showRequiredErrors) {
+        for (const [key, message] of Object.entries(REQUIRED)) {
+          if (isBlank(this.response[key])) {
+            clientErrors[key] = message
+          }
+        }
+
+        if (!this.consentDisabled && !this.consentGiven) {
+          clientErrors.consent_given = 'Please consent to the above.'
+        }
+      }
+
+      return {
+        ...clientErrors,
+        ...this.serverErrors,
+      }
     },
   },
   data () {
@@ -219,16 +304,21 @@ export default {
         contributors: this.questionnaire.response?.contributors ?? '',
         knowledge_equity: this.questionnaire.response?.knowledge_equity ?? '',
       },
-      isComplete: this.questionnaire.is_complete ?? false,
-      consent: this.questionnaire.consent_given ?? false,
+      consentGiven: this.questionnaire.consent_given ?? false,
       saving: false,
+      message: null,
+      showRequiredErrors: false,
+      serverErrors: {},
     }
   },
   watch: {
-    isDirty: function (newValue, oldValue) {
-      if (newValue !== oldValue) {
-        this.$emit('dirty-change', newValue)
-      }
+    isDirty: {
+      handler: function (newValue, oldValue) {
+        if (newValue !== oldValue) {
+          this.$emit('dirty-change', newValue)
+        }
+      },
+      immediate: true,
     },
   },
 }

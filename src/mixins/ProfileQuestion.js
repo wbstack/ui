@@ -20,13 +20,4 @@ export default {
       default: '',
     },
   },
-  computed: {
-    rules () {
-      if (!this.$props.required) {
-        return []
-      }
-
-      return [(value) => !!value || this.validationMessage]
-    },
-  },
 }

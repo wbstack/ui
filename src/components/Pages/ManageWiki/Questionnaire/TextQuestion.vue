@@ -11,9 +11,9 @@
       rows="1"
       :placeholder="placeholder"
       hide-details="auto"
-      :rules="rules"
       :value="value"
       @input="$emit('input', $event)"
+      v-bind="$attrs"
     ></v-textarea>
     <v-sheet v-else color="grey lighten-3 pa-4" rounded>
       <pre class="text-body-2" v-if="value">{{ value }}</pre>
@@ -29,16 +29,12 @@ import QuestionHeader from '@/components/Pages/ManageWiki/Questionnaire/Question
 export default {
   name: 'TextQuestion',
   components: { QuestionHeader },
+  inheritAttrs: false,
   mixins: [ProfileQuestion],
   props: {
     placeholder: {
       type: String,
       required: true,
-    },
-    validationMessage: {
-      type: String,
-      required: false,
-      default: 'Please provide an answer.',
     },
   },
 }
