@@ -12,7 +12,7 @@
             v-if="questionnaire"
             :wiki-id="this.wikiId"
             :questionnaire="this.questionnaire"
-            :editing="editing"
+            :editing="editing && this.questionnaire.can_be_edited"
             @dirty-change="(isDirty) => hasUnsavedChanges = isDirty"
           />
           <div v-else class="text-center">

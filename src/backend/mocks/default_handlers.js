@@ -377,13 +377,13 @@ export const handlers = [
 
   http.get('/api/v1/wikis/:wikiId/questionnaire', ({ params }) => {
     return Response.json({
-      data: questionnaires[params.wikiId] ?? { response: null, consent_given: false, is_complete: false },
+      data: questionnaires[params.wikiId] ?? { response: null, consent_given: false, is_complete: false, can_be_edited: true },
     })
   }),
 
   http.post('/api/v1/wikis/:wikiId/questionnaire', async ({ params, request }) => {
     const { for_review: forReview, consent_given: consentGiven, ...response } = await request.json()
-    questionnaires[params.wikiId] = { response, consent_given: consentGiven, is_complete: !!consentGiven }
+    questionnaires[params.wikiId] = { response, consent_given: consentGiven, is_complete: !!consentGiven, can_be_edited: true }
     return Response.json({
       data: questionnaires[params.wikiId],
     })

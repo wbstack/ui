@@ -5,10 +5,17 @@
     <v-card-text>
       <v-alert type="info" text>This instance is temporary. To keep it, submit it for review by the hosting policy review committee.</v-alert>
 
-      <v-alert type="warning" text>
+      <v-alert type="success" text v-if="this.questionnaire.is_complete">
+        <div class="alert--profile">
+          <span>Your wiki profile is complete and saved. The committee will read it as part of this application. </span>
+          <v-btn :to="getProfileLink(false)" small depressed color="black" outlined>Go to Profile</v-btn>
+        </div>
+      </v-alert>
+
+      <v-alert type="warning" text v-else>
         <div class="alert--profile">
           <span>Fill out your wiki profile before submitting.</span>
-          <v-btn :to="getProfileLink()" small depressed color="black" outlined>Go to Profile</v-btn>
+          <v-btn :to="getProfileLink(true)" small depressed color="black" outlined>Go to Profile</v-btn>
         </div>
       </v-alert>
 
@@ -19,7 +26,7 @@
           for the text in other namespaces allows commercial and non-commercial use and derivatives.
         </div>
 
-        <RequiredCheckbox hide-details="auto">
+        <RequiredCheckbox hide-details="auto" :disabled="!this.questionnaire.is_complete">
           I confirm that the licensing rules for this Wikibase are compliant with the requirements above and described on the
           <ExternalLink class="mx-1" :url="`https://${this.$store.state.wikis.currentWikiDomain}/wiki/Project:Copyrights`">
             <span>Project:Copyrights</span>
@@ -35,11 +42,11 @@
           page.
         </div>
 
-      <RequiredCheckbox hide-details="auto">
+      <RequiredCheckbox hide-details="auto" :disabled="!this.questionnaire.is_complete">
         I confirm that the information describing the project to external users is visible on my Wikibase.
       </RequiredCheckbox>
 
-      <RequiredCheckbox hide-details="auto">
+      <RequiredCheckbox hide-details="auto" :disabled="!this.questionnaire.is_complete">
         I confirm that I intend to take further care of the instance and ensure its compliance with Wikibase
         Cloud policies, stay reachable or pass my responsibilities over to another manager with Terms of
         Use-based responsibility.
@@ -68,9 +75,18 @@ export default {
   data: () => ({
     isFormValid: false,
   }),
+  created () {
+    this.$store.dispatch('loadWikiQuestionnaire', this.wikiId)
+  },
+  computed: {
+    questionnaire: function () {
+      return this.$store.getters.getQuestionnaireByWikiId(this.wikiId)
+    },
+  },
   methods: {
-    getProfileLink: function () {
-      return this.$router.resolve({ name: 'TabSettingsProfileInnerEdit', params: this.$router.params }).href
+    getProfileLink: function (edit) {
+      const name = edit ? 'TabSettingsProfileInnerEdit' : 'TabSettingsProfileInner'
+      return this.$router.resolve({ name, params: this.$router.params }).href
     },
     submitReview: function () {
       if (this.$refs.reviewForm.validate() === true) {
@@ -93,5 +109,10 @@ export default {
   align-items: center;
   column-gap: 16px;
   row-gap: 12px;
+
+  > span {
+    display: inline-block;
+    flex: 1 1 32ch;
+  }
 }
 </style>

@@ -2,11 +2,15 @@
   <v-card>
     <v-card-title>About this Wikibase</v-card-title>
     <v-card-text>
+      <v-alert v-if="!questionnaire.can_be_edited" type="info" icon="mdi-lock">
+        The review committee is reviewing your submission. You can edit your wiki profile again once the review has been concluded.
+      </v-alert>
+
       <v-alert type="info" text>
         Keeping your profile up to date helps people find and understand your Wikibase. This is also what the review committee reads when you submit this instance.
       </v-alert>
 
-      <v-btn color="gray" v-if="!editing" @click="edit">Edit Profile</v-btn>
+      <v-btn color="gray" v-if="!editing && questionnaire.can_be_edited" @click="edit">Edit Profile</v-btn>
 
       <component :is="editing ? 'v-form' : 'div'" ref="form" class="questions mt-4 text-body-1">
         <RadioQuestion
@@ -163,7 +167,7 @@ Perspectives or histories that existing institutions (academia, museums, encyclo
       </component>
     </v-card-text>
 
-    <v-card-actions>
+    <v-card-actions v-if="questionnaire.can_be_edited">
       <template v-if="editing">
         <v-btn color="gray" elevation="0" @click="() => save(false)" :disabled="saving">Save</v-btn>
         <v-btn color="gray" elevation="0" @click="() => save(true)" :disabled="saving">Save & Continue Review Submission</v-btn>
