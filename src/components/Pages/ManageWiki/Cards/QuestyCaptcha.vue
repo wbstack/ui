@@ -86,7 +86,7 @@
 </template>
 
 <script>
-import Message from '../Features/Message.vue'
+import Message from '@/components/Components/Message.vue'
 
 export default {
   name: 'QuestyCaptcha',
