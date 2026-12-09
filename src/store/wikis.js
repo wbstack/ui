@@ -178,7 +178,7 @@ const mutations = {
   set_wiki_reviews (state, { wikiId, value }) {
     Vue.set(state.reviews, wikiId, value)
   },
-  set_wiki_questionnaire (state, {wikiId, value }) {
+  set_wiki_questionnaire (state, { wikiId, value }) {
     Vue.set(state.questionnaires, wikiId, value)
   },
 }
