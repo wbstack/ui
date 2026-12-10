@@ -2,7 +2,7 @@
 <template>
   <v-card>
     <v-card-title>Submit for review</v-card-title>
-    <v-card-text>
+    <v-card-text v-if="this.questionnaire">
       <v-alert type="info" text>This instance is temporary. To keep it, submit it for review by the hosting policy review committee.</v-alert>
 
       <v-alert type="success" text v-if="this.questionnaire.is_complete">
