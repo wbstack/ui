@@ -7,7 +7,7 @@
 
       <v-alert type="success" text v-if="this.questionnaire.is_complete">
         <div class="alert--profile">
-          <span>Your wiki profile is complete and saved. The committee will read it as part of this application. </span>
+          <span>Your wiki profile is complete. The committee will read it as part of this application. </span>
           <v-btn :to="getProfileLink(false)" small depressed color="black" outlined>Go to Profile</v-btn>
         </div>
       </v-alert>

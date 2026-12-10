@@ -65,7 +65,7 @@
 
         <TextQuestion
           title="What is the intended purpose of this Wikibase?"
-          :placeholder="`Here are examples of the information we are looking for:
+          :placeholder="`Here are examples of the kind of information we are looking for:
 - I would like to publish a dataset, so I could build an application on top of it.
 - My community would like to collaboratively maintain a dataset on a topic of our interest.
 - I am teaching how to use Wikibase to a group of students and plan to use this instance to showcase its functionality.
@@ -84,7 +84,7 @@
         <v-divider></v-divider>
 
         <TextQuestion
-          title="Please describe the dataset"
+          title="How would you describe the dataset?"
           placeholder="Describe the dataset"
           v-model="response.dataset_description"
           :editable="editing"
@@ -126,15 +126,15 @@
               <li>If it's an organization, consider mentioning its mission, economical sector, field of work, approximate size.</li>
               <li>If it's an informal group or community of people, describe what brings them together.</li>
             </ul>
-            <p>If relevant, mention any limitations in funding, technical capacity, hosting infrastructure, or long-term sustainability that make Wikibase Cloud necessary for this project.</p>
+            <p>If relevant, mention any limitations in funding, technical capacity, hosting infrastructure, or long-term sustainability that make Wikibase Cloud necessary for this project versus another solution like Wikibase Suite.</p>
           </template>
         </TextQuestion>
 
         <v-divider></v-divider>
 
         <TextQuestion
-          title="Knowledge Equity"
-          :placeholder="`Here are examples of the information we are looking for:
+          title="How does your Wikibase improve knowledge equity?"
+          :placeholder="`Here are examples of the kind of information we are looking for:
 Knowledge held by a community that has experienced racism, colonization, or other exclusion, and is rarely documented in existing reference works.
 A minority language, oral tradition, or indigenous knowledge system that existing institutions have not documented or preserved.
 Perspectives or histories that existing institutions (academia, museums, encyclopedias) have historically excluded, minimized, or misrepresented.\n\n`"
@@ -191,9 +191,9 @@ import RadioQuestionOption from '@/components/Pages/ManageWiki/Questionnaire/Rad
 import RequiredCheckbox from '@/components/Components/RequiredCheckbox.vue'
 
 const REQUIRED = {
-  reuse_intention: 'Please select an option.',
-  purpose: 'Please provide the intended purpose of this Wikibase in order to submit it for review.',
-  contributors: 'Please provide who will contribute to this Wikibase in order to submit it for review.',
+  reuse_intention: 'Please select an option before submitting for review.',
+  purpose: 'Please enter an intended purpose before submitting for review.',
+  contributors: 'Please describe who will contribute before submitting for review.',
 }
 
 function isBlank (value) {
