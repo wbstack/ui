@@ -3,16 +3,16 @@
   <v-card>
     <v-card-title>Submit for review</v-card-title>
     <v-card-text v-if="this.questionnaire">
-      <v-alert type="info" text>This instance is temporary. To keep it, submit it for review by the hosting policy review committee.</v-alert>
+      <v-alert type="info" text icon="mdi-information-outline">This instance is temporary. To keep it, submit it for review by the hosting policy review committee.</v-alert>
 
       <v-alert type="success" text v-if="this.questionnaire.is_complete">
         <div class="alert--profile">
-          <span>Your wiki profile is complete and saved. The committee will read it as part of this application. </span>
+          <span>Your wiki profile is complete. The committee will read it as part of this application. </span>
           <v-btn :to="getProfileLink(false)" small depressed color="black" outlined>Go to Profile</v-btn>
         </div>
       </v-alert>
 
-      <v-alert type="warning" text v-else>
+      <v-alert type="warning" text icon="mdi-alert-outline" v-else>
         <div class="alert--profile">
           <span>Fill out your wiki profile before submitting.</span>
           <v-btn :to="getProfileLink(true)" small depressed color="black" outlined>Go to Profile</v-btn>
@@ -20,41 +20,19 @@
       </v-alert>
 
       <v-form v-model="isFormValid" ref="reviewForm">
-        <div class="text-body-1">
-          We require that the structured data hosted on the platform is in the public domain or released under
-          <ExternalLink url="https://creativecommons.org/publicdomain/zero/1.0/">CC0</ExternalLink>, and the license
-          for the text in other namespaces allows commercial and non-commercial use and derivatives.
-        </div>
-
         <RequiredCheckbox hide-details="auto">
-          I confirm that the licensing rules for this Wikibase are compliant with the requirements above and described on the
-          <ExternalLink class="mx-1" :url="`https://${this.$store.state.wikis.currentWikiDomain}/wiki/Project:Copyrights`">
-            <span>Project:Copyrights</span>
-          </ExternalLink>
-          page.
+          I confirm that I have read the <ExternalLink url="https://www.mediawiki.org/wiki/Wikibase/Wikibase.cloud/Hosting_policy_review_preparation">hosting policy review preparation page</ExternalLink> and my Wikibase complies with the listed requirements.
         </RequiredCheckbox>
 
-        <div class="text-body-1 mt-4">
-          Visitors to your Wikibase should be able to understand what your project is about and whether they are welcome to contribute,
-          reuse or refer to this data. We require making this clear in the information on the
-          <ExternalLink :url="`https://${this.$store.state.wikis.currentWikiDomain}/wiki/Main_Page`">main</ExternalLink>
-          or <ExternalLink :url="`https://${this.$store.state.wikis.currentWikiDomain}/wiki/Project:About`">Project:About</ExternalLink>
-          page.
-        </div>
-
-      <RequiredCheckbox hide-details="auto">
-        I confirm that the information describing the project to external users is visible on my Wikibase.
-      </RequiredCheckbox>
-
-      <RequiredCheckbox hide-details="auto">
-        I confirm that I intend to take further care of the instance and ensure its compliance with Wikibase
-        Cloud policies, stay reachable or pass my responsibilities over to another manager with Terms of
-        Use-based responsibility.
-      </RequiredCheckbox>
+        <RequiredCheckbox hide-details="auto">
+          I confirm that I intend to take further care of the instance and ensure its compliance with Wikibase
+          Cloud policies, stay reachable or pass my responsibilities over to another manager with Terms of
+          Use-based responsibility.
+        </RequiredCheckbox>
       </v-form>
     </v-card-text>
     <v-card-actions>
-      <v-btn color="primary" v-on:click="submitReview" :disabled="!canSubmit">Submit for Review</v-btn>
+      <v-btn color="primary" v-on:click="submitReview" :disabled="!canSubmit || isSaving">Submit for Review</v-btn>
     </v-card-actions>
   </v-card>
 </template>
@@ -67,6 +45,7 @@ export default {
   name: 'ReviewSubmission',
   props: [
     'wikiId',
+    'messageRef',
   ],
   components: {
     ExternalLink,
@@ -74,6 +53,7 @@ export default {
   },
   data: () => ({
     isFormValid: false,
+    isSaving: false,
   }),
   created () {
     this.$store.dispatch('loadWikiQuestionnaire', this.wikiId)
@@ -91,16 +71,25 @@ export default {
       const name = edit ? 'TabSettingsProfileInnerEdit' : 'TabSettingsProfileInner'
       return this.$router.resolve({ name, params: this.$router.params }).href
     },
-    submitReview: function () {
+    submitReview: async function () {
       if (!this.canSubmit) {
         return
       }
 
-      // TODO: Consider if we should block form submission until success or failure of the dispatch and show an error?
-      // there is no spec for this unhappy path right now.
-      this.$store.dispatch('submitWikiForReview', {
-        wikiId: this.wikiId,
-      })
+      this.isSaving = true
+
+      try {
+        await this.$store.dispatch('submitWikiForReview', {
+          wikiId: this.wikiId,
+        })
+
+        this.messageRef.show('success', 'Your Wikibase has been submitted for review.')
+      } catch (e) {
+        console.error(e)
+        this.messageRef.show('error', 'Something went wrong with submitting your Wikibase for review. Please try again.')
+      } finally {
+        this.isSaving = false
+      }
     },
   },
 }
