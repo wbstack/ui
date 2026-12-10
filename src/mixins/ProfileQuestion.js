@@ -15,18 +15,9 @@ export default {
       default: false,
     },
     value: {
-      type: String,
+      type: [String, null],
       required: false,
       default: '',
-    },
-  },
-  computed: {
-    rules () {
-      if (!this.$props.required) {
-        return []
-      }
-
-      return [(value) => !!value || this.validationMessage]
     },
   },
 }

@@ -171,3 +171,17 @@ export const loadWikiReviews = async (wikiId) => {
   const { data: { data } } = await axios.get(`/v1/wikis/${wikiId}/review_submissions`)
   return data
 }
+
+export const loadWikiQuestionnaire = async (wikiId) => {
+  const { data: { data } } = await axios.get(`/v1/wikis/${wikiId}/questionnaire`)
+  return data
+}
+
+export const saveWikiQuestionnaire = async ({ wikiId, response, consentGiven, forReview }) => {
+  const { data: { data } } = await axios.post(`/v1/wikis/${wikiId}/questionnaire`, {
+    ...response,
+    consent_given: consentGiven || null,
+    for_review: forReview,
+  })
+  return data
+}

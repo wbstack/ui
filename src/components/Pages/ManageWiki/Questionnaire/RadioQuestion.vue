@@ -7,9 +7,9 @@
     </div>
     <v-radio-group
       v-if="editable"
-      :rules="rules"
       :value="value"
       @change="onChange"
+      v-bind="$attrs"
     >
       <slot></slot>
     </v-radio-group>
@@ -28,13 +28,7 @@ export default {
   name: 'RadioQuestion',
   components: { QuestionHeader },
   mixins: [ProfileQuestion],
-  props: {
-    validationMessage: {
-      type: String,
-      require: false,
-      default: 'Please select an option.',
-    },
-  },
+  inheritAttrs: false,
   provide () {
     return { radioQuestion: this }
   },

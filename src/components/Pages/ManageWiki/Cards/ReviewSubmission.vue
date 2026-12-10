@@ -2,13 +2,20 @@
 <template>
   <v-card>
     <v-card-title>Submit for review</v-card-title>
-    <v-card-text>
+    <v-card-text v-if="this.questionnaire">
       <v-alert type="info" text>This instance is temporary. To keep it, submit it for review by the hosting policy review committee.</v-alert>
 
-      <v-alert type="warning" text>
+      <v-alert type="success" text v-if="this.questionnaire.is_complete">
+        <div class="alert--profile">
+          <span>Your wiki profile is complete and saved. The committee will read it as part of this application. </span>
+          <v-btn :to="getProfileLink(false)" small depressed color="black" outlined>Go to Profile</v-btn>
+        </div>
+      </v-alert>
+
+      <v-alert type="warning" text v-else>
         <div class="alert--profile">
           <span>Fill out your wiki profile before submitting.</span>
-          <v-btn :to="getProfileLink()" small depressed color="black" outlined>Go to Profile</v-btn>
+          <v-btn :to="getProfileLink(true)" small depressed color="black" outlined>Go to Profile</v-btn>
         </div>
       </v-alert>
 
@@ -47,7 +54,7 @@
       </v-form>
     </v-card-text>
     <v-card-actions>
-      <v-btn color="primary" v-on:click="submitReview" :disabled="!isFormValid">Submit for Review</v-btn>
+      <v-btn color="primary" v-on:click="submitReview" :disabled="!canSubmit">Submit for Review</v-btn>
     </v-card-actions>
   </v-card>
 </template>
@@ -68,18 +75,32 @@ export default {
   data: () => ({
     isFormValid: false,
   }),
+  created () {
+    this.$store.dispatch('loadWikiQuestionnaire', this.wikiId)
+  },
+  computed: {
+    canSubmit () {
+      return this.isFormValid && !!this.questionnaire?.is_complete
+    },
+    questionnaire: function () {
+      return this.$store.getters.getQuestionnaireByWikiId(this.wikiId)
+    },
+  },
   methods: {
-    getProfileLink: function () {
-      return this.$router.resolve({ name: 'TabSettingsProfileInnerEdit', params: this.$router.params }).href
+    getProfileLink: function (edit) {
+      const name = edit ? 'TabSettingsProfileInnerEdit' : 'TabSettingsProfileInner'
+      return this.$router.resolve({ name, params: this.$router.params }).href
     },
     submitReview: function () {
-      if (this.$refs.reviewForm.validate() === true) {
-        // TODO: Consider if we should block form submission until success or failure of the dispatch and show an error?
-        // there is no spec for this unhappy path right now.
-        this.$store.dispatch('submitWikiForReview', {
-          wikiId: this.wikiId,
-        })
+      if (!this.canSubmit) {
+        return
       }
+
+      // TODO: Consider if we should block form submission until success or failure of the dispatch and show an error?
+      // there is no spec for this unhappy path right now.
+      this.$store.dispatch('submitWikiForReview', {
+        wikiId: this.wikiId,
+      })
     },
   },
 }
@@ -93,5 +114,10 @@ export default {
   align-items: center;
   column-gap: 16px;
   row-gap: 12px;
+
+  > span {
+    display: inline-block;
+    flex: 1 1 32ch;
+  }
 }
 </style>

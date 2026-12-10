@@ -2,17 +2,27 @@
   <v-card>
     <v-card-title>About this Wikibase</v-card-title>
     <v-card-text>
+      <v-alert v-if="!questionnaire.can_be_edited" type="info" icon="mdi-lock">
+        <div class="alert--locked">
+          <span>Your profile is locked while it awaits or  undergoes review. To make changes,
+          cancel your current submission, update your profile, and resubmit.</span>
+          <v-btn :to="getReviewLink()" small depressed outlined>Go to Review</v-btn>
+        </div>
+      </v-alert>
+
       <v-alert type="info" text>
         Keeping your profile up to date helps people find and understand your Wikibase. This is also what the review committee reads when you submit this instance.
       </v-alert>
 
-      <v-btn color="gray" v-if="!editing" @click="editProfile">Edit Profile</v-btn>
+      <v-btn color="gray" v-if="!editing && questionnaire.can_be_edited" @click="edit">Edit Profile</v-btn>
 
-      <div class="questions mt-4 text-body-1">
+      <component :is="editing ? 'v-form' : 'div'" ref="form" class="questions mt-4 text-body-1">
         <RadioQuestion
           title="Is the data in this Wikibase intended for reuse by other people?"
           :editable="editing"
+          v-model="response.reuse_intention"
           required
+          :error-messages="errors.reuse_intention"
         >
           <template #body>
             <p>
@@ -62,8 +72,9 @@
 - I am refining a dataset before importing it into Wikidata. It can be deleted once I’m done.
 - I am building a tool for data import into Wikibase and using this Wikibase as an experimentation ground.\n\n`"
           required
-          validation-message="Please provide the intended purpose of this Wikibase in oder to submit it for review."
+          v-model="response.purpose"
           :editable="editing"
+          :error-messages="errors.purpose"
         >
           <template #body>
             <p>Please describe how you intend to use this Wikibase in more detail (separate questions about the dataset, intended audience and contributors will follow).</p>
@@ -75,6 +86,7 @@
         <TextQuestion
           title="Please describe the dataset"
           placeholder="Describe the dataset"
+          v-model="response.dataset_description"
           :editable="editing"
         >
           <template #body>
@@ -89,6 +101,7 @@
         <TextQuestion
           title="Who is the intended audience? How will they benefit from it?"
           placeholder="Describe the intended audience and how they benefit"
+          v-model="response.audience"
           :editable="editing"
         >
           <template #body>
@@ -103,8 +116,9 @@
           title="Who will contribute to this Wikibase?"
           placeholder="Describe who will contribute"
           required
-          validationMessage="Please provide who will contribute to this Wikibase in oder to submit it for review."
+          v-model="response.contributors"
           :editable="editing"
+          :error-messages="errors.contributors"
         >
           <template #body>
             <p>Please describe the individual, group, or organization that you expect contributing to this project.</p>
@@ -124,6 +138,7 @@
 Knowledge held by a community that has experienced racism, colonization, or other exclusion, and is rarely documented in existing reference works.
 A minority language, oral tradition, or indigenous knowledge system that existing institutions have not documented or preserved.
 Perspectives or histories that existing institutions (academia, museums, encyclopedias) have historically excluded, minimized, or misrepresented.\n\n`"
+          v-model="response.knowledge_equity"
           :editable="editing"
         >
           <template #body>
@@ -138,44 +153,183 @@ Perspectives or histories that existing institutions (academia, museums, encyclo
         </v-alert>
 
         <div v-if="editing">
-          <RequiredCheckbox v-if="editing" class="mt-0" hide-details="auto">
+          <RequiredCheckbox
+            v-if="editing"
+            class="mt-0"
+            hide-details="auto"
+            :disabled="consentDisabled"
+            v-model="consentGiven"
+            :error-messages="errors.consent_given"
+            :rules="[]"
+          >
             Insofar as I voluntarily provide information here regarding special categories of personal data as defined in art. 9 of the GDPR, I consent to the collection and processing of this data for the purpose of reviewing my Wikibase Cloud instance.
           </RequiredCheckbox>
           <div class="text-caption mt-2">
             This consent may be withdrawn in writing at any time with future effect. If necessary, please send your notice of withdrawal to: Wikimedia Deutschland e.V., Tempelhofer Ufer 23-24, 10963 Berlin; email: <a href="mailto:datenschutz@wikimedia.de">datenschutz@wikimedia.de</a>.
           </div>
         </div>
-      </div>
+      </component>
     </v-card-text>
 
-    <v-card-actions>
+    <v-card-actions v-if="questionnaire.can_be_edited">
       <template v-if="editing">
-        <v-btn color="gray" elevation="0">Save</v-btn>
-        <v-btn color="gray" elevation="0">Save & Continue Review Submission</v-btn>
+        <v-btn color="gray" elevation="0" @click="() => save(false)" :disabled="saving">Save</v-btn>
+        <v-btn color="gray" elevation="0" @click="() => save(true)" :disabled="saving">Save & Continue Review Submission</v-btn>
       </template>
-      <v-btn color="gray" v-else @click="editProfile">Edit Profile</v-btn>
+      <v-btn color="gray" v-else @click="edit">Edit Profile</v-btn>
     </v-card-actions>
+
+    <Message ref="message" />
   </v-card>
 </template>
 
 <script>
+import Message from '@/components/Components/Message.vue'
 import RadioQuestion from '@/components/Pages/ManageWiki/Questionnaire/RadioQuestion.vue'
 import TextQuestion from '@/components/Pages/ManageWiki/Questionnaire/TextQuestion.vue'
 import RadioQuestionOption from '@/components/Pages/ManageWiki/Questionnaire/RadioQuestionOption.vue'
 import RequiredCheckbox from '@/components/Components/RequiredCheckbox.vue'
 
+const REQUIRED = {
+  reuse_intention: 'Please select an option.',
+  purpose: 'Please provide the intended purpose of this Wikibase in order to submit it for review.',
+  contributors: 'Please provide who will contribute to this Wikibase in order to submit it for review.',
+}
+
+function isBlank (value) {
+  return value === null || value === undefined || String(value).trim() === ''
+}
+
 export default {
   name: 'Questionnaire',
   components: {
+    Message,
     RequiredCheckbox,
     RadioQuestionOption,
     RadioQuestion,
     TextQuestion,
   },
-  props: ['editing'],
+  props: {
+    editing: {
+      type: Boolean,
+      required: true,
+    },
+    wikiId: {
+      type: [Number, String],
+      required: true,
+    },
+    questionnaire: {
+      type: [Object, null],
+      required: false,
+      default: null,
+    },
+  },
   methods: {
-    editProfile () {
+    edit () {
       this.$router.push({ name: 'TabSettingsProfileInnerEdit', params: this.$router.params })
+    },
+    async save (forReview) {
+      this.serverErrors = {}
+      this.showRequiredErrors = forReview
+
+      if (forReview && Object.keys(this.errors).length > 0) {
+        this.$refs.message.show('error', 'Please check the highlighted answers.')
+        return
+      }
+
+      this.saving = true
+
+      try {
+        await this.$store.dispatch('saveWikiQuestionnaire', {
+          wikiId: this.wikiId,
+          response: this.response,
+          consentGiven: this.consentGiven,
+          forReview,
+        })
+
+        this.$refs.message.show('success', 'Your Profile has been saved.')
+
+        // delay navigation to prevent discard dialog from showing
+        await this.$nextTick()
+
+        if (forReview) {
+          this.$router.push({ name: 'TabSettingsReviewInner', params: this.$router.params })
+        } else {
+          this.$router.push({ name: 'TabSettingsProfileInner', params: this.$router.params })
+        }
+      } catch (e) {
+        if (e.response?.status === 422) {
+          this.serverErrors = e.response.data.errors
+          this.$refs.message.show('error', 'Please check the highlighted answers.')
+        }
+
+        console.error(e.response)
+        this.$refs.message.show('error', 'Something went wrong with saving your profile. Please try again.')
+      } finally {
+        this.saving = false
+      }
+    },
+    getReviewLink () {
+      return this.$router.resolve({ name: 'TabSettingsReviewInner', params: this.$router.params }).href
+    },
+  },
+  computed: {
+    isDirty () {
+      const saved = this.questionnaire.response ?? {}
+      const inputsChanged = Object.entries(this.response)
+        .some(([key, value]) => (saved[key] ?? '') !== (value ?? ''))
+      const consentChanged = this.consentGiven && !this.consentDisabled
+      return inputsChanged || consentChanged
+    },
+    consentDisabled () {
+      return !!this.questionnaire.consent_given
+    },
+    errors () {
+      const clientErrors = {}
+
+      if (this.showRequiredErrors) {
+        for (const [key, message] of Object.entries(REQUIRED)) {
+          if (isBlank(this.response[key])) {
+            clientErrors[key] = message
+          }
+        }
+
+        if (!this.consentDisabled && !this.consentGiven) {
+          clientErrors.consent_given = 'Please consent to the above.'
+        }
+      }
+
+      return {
+        ...clientErrors,
+        ...this.serverErrors,
+      }
+    },
+  },
+  data () {
+    return {
+      response: {
+        reuse_intention: this.questionnaire.response?.reuse_intention ?? null,
+        purpose: this.questionnaire.response?.purpose ?? '',
+        dataset_description: this.questionnaire.response?.dataset_description ?? '',
+        audience: this.questionnaire.response?.audience ?? '',
+        contributors: this.questionnaire.response?.contributors ?? '',
+        knowledge_equity: this.questionnaire.response?.knowledge_equity ?? '',
+      },
+      consentGiven: this.questionnaire.consent_given ?? false,
+      saving: false,
+      message: null,
+      showRequiredErrors: false,
+      serverErrors: {},
+    }
+  },
+  watch: {
+    isDirty: {
+      handler: function (newValue, oldValue) {
+        if (newValue !== oldValue) {
+          this.$emit('dirty-change', newValue)
+        }
+      },
+      immediate: true,
     },
   },
 }
@@ -186,5 +340,19 @@ export default {
   display: flex;
   flex-direction: column;
   gap: 16px;
+}
+
+.alert--locked {
+  display: flex;
+  flex-flow: row wrap;
+  justify-content: space-between;
+  align-items: center;
+  column-gap: 16px;
+  row-gap: 12px;
+
+  > span {
+    display: inline-block;
+    flex: 1 1 32ch;
+  }
 }
 </style>
