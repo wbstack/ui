@@ -3,7 +3,11 @@
     <v-card-title>About this Wikibase</v-card-title>
     <v-card-text>
       <v-alert v-if="!questionnaire.can_be_edited" type="info" icon="mdi-lock">
-        The review committee is reviewing your submission. You can edit your wiki profile again once the review has been concluded.
+        <div class="alert--locked">
+          <span>Your profile is locked while it awaits or  undergoes review. To make changes,
+          cancel your current submission, update your profile, and resubmit.</span>
+          <v-btn :to="getReviewLink()" small depressed outlined>Go to Review</v-btn>
+        </div>
       </v-alert>
 
       <v-alert type="info" text>
@@ -265,6 +269,9 @@ export default {
         this.saving = false
       }
     },
+    getReviewLink () {
+      return this.$router.resolve({ name: 'TabSettingsReviewInner', params: this.$router.params }).href
+    },
   },
   computed: {
     isDirty () {
@@ -333,5 +340,19 @@ export default {
   display: flex;
   flex-direction: column;
   gap: 16px;
+}
+
+.alert--locked {
+  display: flex;
+  flex-flow: row wrap;
+  justify-content: space-between;
+  align-items: center;
+  column-gap: 16px;
+  row-gap: 12px;
+
+  > span {
+    display: inline-block;
+    flex: 1 1 32ch;
+  }
 }
 </style>
