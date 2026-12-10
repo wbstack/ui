@@ -49,7 +49,7 @@ export default {
     wikiId: {
       type: Number,
       required: true,
-    }
+    },
   },
   methods: {
     close () {
