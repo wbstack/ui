@@ -1,8 +1,8 @@
 <template>
   <v-main>
     <v-container>
-      <ReviewSubmission v-if="reviews.length === 0" :wiki-id="id" :message-ref="this.$refs.message"/>
-      <ReviewsView v-if="reviews.length > 0" :submittedDate="reviews[0].created_at"></ReviewsView>
+      <ReviewSubmission v-if="!hasPendingReview" :wiki-id="id" :message-ref="this.$refs.message"/>
+      <ReviewsView v-if="reviews.length > 0" :reviews="reviews"/>
       <Message ref="message" />
     </v-container>
   </v-main>
@@ -29,6 +29,9 @@ export default {
   computed: {
     reviews () {
       return this.$store.getters.getReviewsByWikiId(Number(this.id))
+    },
+    hasPendingReview () {
+      return this.reviews.some(review => review.latest_action?.type === 'submitted' || review.latest_action?.type === 'review_started')
     },
   },
   created () {
