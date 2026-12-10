@@ -3,7 +3,7 @@
   <v-card>
     <v-card-title>Submit for review</v-card-title>
     <v-card-text v-if="this.questionnaire">
-      <v-alert type="info" text>This instance is temporary. To keep it, submit it for review by the hosting policy review committee.</v-alert>
+      <v-alert type="info" text icon="mdi-information-outline">This instance is temporary. To keep it, submit it for review by the hosting policy review committee.</v-alert>
 
       <v-alert type="success" text v-if="this.questionnaire.is_complete">
         <div class="alert--profile">
@@ -12,7 +12,7 @@
         </div>
       </v-alert>
 
-      <v-alert type="warning" text v-else>
+      <v-alert type="warning" text icon="mdi-alert-outline" v-else>
         <div class="alert--profile">
           <span>Fill out your wiki profile before submitting.</span>
           <v-btn :to="getProfileLink(true)" small depressed color="black" outlined>Go to Profile</v-btn>

@@ -10,7 +10,7 @@
         </div>
       </v-alert>
 
-      <v-alert type="info" text>
+      <v-alert type="info" text icon="mdi-information-outline">
         Keeping your profile up to date helps people find and understand your Wikibase. This is also what the review committee reads when you submit this instance.
       </v-alert>
 
