@@ -26,7 +26,7 @@
           for the text in other namespaces allows commercial and non-commercial use and derivatives.
         </div>
 
-        <RequiredCheckbox hide-details="auto" :disabled="!this.questionnaire.is_complete">
+        <RequiredCheckbox hide-details="auto">
           I confirm that the licensing rules for this Wikibase are compliant with the requirements above and described on the
           <ExternalLink class="mx-1" :url="`https://${this.$store.state.wikis.currentWikiDomain}/wiki/Project:Copyrights`">
             <span>Project:Copyrights</span>
@@ -42,11 +42,11 @@
           page.
         </div>
 
-      <RequiredCheckbox hide-details="auto" :disabled="!this.questionnaire.is_complete">
+      <RequiredCheckbox hide-details="auto">
         I confirm that the information describing the project to external users is visible on my Wikibase.
       </RequiredCheckbox>
 
-      <RequiredCheckbox hide-details="auto" :disabled="!this.questionnaire.is_complete">
+      <RequiredCheckbox hide-details="auto">
         I confirm that I intend to take further care of the instance and ensure its compliance with Wikibase
         Cloud policies, stay reachable or pass my responsibilities over to another manager with Terms of
         Use-based responsibility.
@@ -54,7 +54,7 @@
       </v-form>
     </v-card-text>
     <v-card-actions>
-      <v-btn color="primary" v-on:click="submitReview" :disabled="!isFormValid">Submit for Review</v-btn>
+      <v-btn color="primary" v-on:click="submitReview" :disabled="!canSubmit">Submit for Review</v-btn>
     </v-card-actions>
   </v-card>
 </template>
@@ -79,6 +79,9 @@ export default {
     this.$store.dispatch('loadWikiQuestionnaire', this.wikiId)
   },
   computed: {
+    canSubmit () {
+      return this.isFormValid && !!this.questionnaire?.is_complete
+    },
     questionnaire: function () {
       return this.$store.getters.getQuestionnaireByWikiId(this.wikiId)
     },
@@ -89,13 +92,15 @@ export default {
       return this.$router.resolve({ name, params: this.$router.params }).href
     },
     submitReview: function () {
-      if (this.$refs.reviewForm.validate() === true) {
-        // TODO: Consider if we should block form submission until success or failure of the dispatch and show an error?
-        // there is no spec for this unhappy path right now.
-        this.$store.dispatch('submitWikiForReview', {
-          wikiId: this.wikiId,
-        })
+      if (!this.canSubmit) {
+        return
       }
+
+      // TODO: Consider if we should block form submission until success or failure of the dispatch and show an error?
+      // there is no spec for this unhappy path right now.
+      this.$store.dispatch('submitWikiForReview', {
+        wikiId: this.wikiId,
+      })
     },
   },
 }
