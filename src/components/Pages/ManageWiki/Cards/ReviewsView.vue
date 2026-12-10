@@ -1,25 +1,59 @@
 <template>
     <v-card>
-        <v-card-title>Your Submission</v-card-title>
-        <v-card-text></v-card-text>
-        <v-list outlined>
-
-            <v-list-item two-line>
-                <v-list-item-content>
-                    <v-list-item-title><v-chip>Submitted</v-chip> Submitted {{(new Date(submittedDate)).toISOString().substring(0,10)}} </v-list-item-title>
-                    <v-list-item-subtitle>Your instance will stay online while we are reviewing your submission. We will contact you about the outcome. </v-list-item-subtitle>
-                </v-list-item-content>
-            </v-list-item>
+      <v-card-title>Your submissions</v-card-title>
+      <v-card-text>
+        <v-list outlined rounded>
+          <v-list-item
+            v-for="review in reviews"
+            :key="review.id"
+            two-line
+          >
+            <v-list-item-content>
+              <v-list-item-title class="review__title">
+                <span>
+                  Submission from {{ formatDate(review.created_at)}}
+                </span>
+                <ReviewSubmissionStatus :status="review.latest_action.type"/>
+              </v-list-item-title>
+            </v-list-item-content>
+          </v-list-item>
         </v-list>
+      </v-card-text>
     </v-card>
 </template>
 
 <script>
+import ReviewSubmissionStatus from '@/components/Components/ReviewSubmissionStatus.vue'
+
 export default {
   name: 'ReviewsView',
-  props: [
-    'submittedDate', // Likely in future this will be a list of submissions
-    // This is very much cutting a corner and when we allow people to submit addtional reviews this component will need to accept and render multiple submissions.
-  ],
+  components: { ReviewSubmissionStatus },
+  props: {
+    reviews: {
+      type: Array,
+      required: true,
+    },
+  },
+  methods: {
+    formatDate (timestamp) {
+      return (new Date(timestamp)).toISOString().substring(0, 10)
+    },
+  },
 }
 </script>
+
+<style lang="css" scoped>
+.review__title {
+  display: flex;
+  flex-flow: row wrap;
+  row-gap: 10px;
+  column-gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.review__title span:first-child {
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+</style>

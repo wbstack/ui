@@ -2,7 +2,7 @@
   <v-main>
     <v-container>
       <ReviewSubmission v-if="!hasPendingReview" :wiki-id="id" :message-ref="this.$refs.message"/>
-      <ReviewsView v-if="reviews.length > 0" :submittedDate="reviews[0].created_at"></ReviewsView>
+      <ReviewsView v-if="reviews.length > 0" :reviews="reviews"/>
       <Message ref="message" />
     </v-container>
   </v-main>
