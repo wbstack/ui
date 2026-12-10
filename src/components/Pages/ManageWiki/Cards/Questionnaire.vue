@@ -233,7 +233,7 @@ export default {
       this.showRequiredErrors = forReview
 
       if (forReview && Object.keys(this.errors).length > 0) {
-        this.$refs.message.show('error', 'Please check the highlighted answers.')
+        this.focusFirstError()
         return
       }
 
@@ -260,7 +260,8 @@ export default {
       } catch (e) {
         if (e.response?.status === 422) {
           this.serverErrors = e.response.data.errors
-          this.$refs.message.show('error', 'Please check the highlighted answers.')
+          this.focusFirstError()
+          return
         }
 
         console.error(e.response)
@@ -268,6 +269,12 @@ export default {
       } finally {
         this.saving = false
       }
+    },
+    async focusFirstError () {
+      // error messages reach the inputs only on next render
+      await this.$nextTick()
+      const invalidField = this.$refs.form.inputs.find((input) => input.hasError)
+      invalidField?.$el.querySelector('input, textarea')?.focus()
     },
     getReviewLink () {
       return this.$router.resolve({ name: 'TabSettingsReviewInner', params: this.$router.params }).href
