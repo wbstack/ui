@@ -32,7 +32,7 @@
       </v-form>
     </v-card-text>
     <v-card-actions>
-      <v-btn color="primary" v-on:click="submitReview" :disabled="!canSubmit">Submit for Review</v-btn>
+      <v-btn color="primary" v-on:click="submitReview" :disabled="!canSubmit || isSaving">Submit for Review</v-btn>
     </v-card-actions>
   </v-card>
 </template>
@@ -45,6 +45,7 @@ export default {
   name: 'ReviewSubmission',
   props: [
     'wikiId',
+    'messageRef',
   ],
   components: {
     ExternalLink,
@@ -52,6 +53,7 @@ export default {
   },
   data: () => ({
     isFormValid: false,
+    isSaving: false,
   }),
   created () {
     this.$store.dispatch('loadWikiQuestionnaire', this.wikiId)
@@ -69,16 +71,25 @@ export default {
       const name = edit ? 'TabSettingsProfileInnerEdit' : 'TabSettingsProfileInner'
       return this.$router.resolve({ name, params: this.$router.params }).href
     },
-    submitReview: function () {
+    submitReview: async function () {
       if (!this.canSubmit) {
         return
       }
 
-      // TODO: Consider if we should block form submission until success or failure of the dispatch and show an error?
-      // there is no spec for this unhappy path right now.
-      this.$store.dispatch('submitWikiForReview', {
-        wikiId: this.wikiId,
-      })
+      this.isSaving = true
+
+      try {
+        await this.$store.dispatch('submitWikiForReview', {
+          wikiId: this.wikiId,
+        })
+
+        this.messageRef.show('success', 'Your Wikibase has been submitted for review.')
+      } catch (e) {
+        console.error(e)
+        this.messageRef.show('error', 'Something went wrong with submitting your Wikibase for review. Please try again.')
+      } finally {
+        this.isSaving = false
+      }
     },
   },
 }
