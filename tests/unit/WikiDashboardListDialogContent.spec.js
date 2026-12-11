@@ -14,6 +14,7 @@ describe('WikiDashboardListDialogContent.vue', () => {
       propsData: {
         ...propsData,
         hasPendingReview: false,
+        isSuspended: false,
       },
     })
 
@@ -28,10 +29,11 @@ describe('WikiDashboardListDialogContent.vue', () => {
       propsData: {
         ...propsData,
         hasPendingReview: true,
+        isSuspended: false,
       },
     })
 
-    expect(wrapper.text()).toContain(`Your Wikibase ${propsData.wikiDomain} is expecting a review`)
+    expect(wrapper.text()).toContain(`Your instance will stay online while we are reviewing your submission`)
     expect(wrapper.text()).not.toContain('will be taken offline')
   })
 })
