@@ -110,7 +110,7 @@ export default {
     },
     isSuspended () {
       const date = new Date(this.suspensionActiveFrom)
-      return date <= (new Date())
+      return date <= (new Date.UTC())
     },
   },
   data () {
