@@ -28,6 +28,7 @@
                     :suspensionReason="wiki.latest_suspension.reason"
                     :suspensionActiveFrom="wiki.latest_suspension.active_from"
                     :hasPendingReview="wiki.has_pending_review"
+                    :reviewSubmittedBeforeExpiry="wiki.review_submitted_on_time"
                   />
                 </v-list-item-content>
 
@@ -57,6 +58,7 @@
                     :suspensionReason="wiki.latest_suspension.reason"
                     :suspensionActiveFrom="wiki.latest_suspension.active_from"
                     :hasPendingReview="wiki.has_pending_review"
+                    :reviewSubmittedBeforeExpiry="wiki.review_submitted_on_time"
                   />
                 </v-list-item-content>
 

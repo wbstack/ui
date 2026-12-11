@@ -16,6 +16,7 @@ describe('WikiDashboardListElement.vue', () => {
         wikiId: 1,
         suspensionActiveFrom: suspensionActiveFromDate.toString(),
         hasPendingReview: false,
+        reviewSubmittedBeforeExpiry: false,
       },
     })
 

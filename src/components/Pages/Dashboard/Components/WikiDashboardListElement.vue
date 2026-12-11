@@ -99,6 +99,10 @@ export default {
       type: Boolean,
       required: false,
     },
+    reviewSubmittedBeforeExpiry: {
+      type: Boolean,
+      required: false,
+    },
   },
   computed: {
     formattedActiveFromDate () {
