@@ -33,7 +33,7 @@ describe('WikiDashboardListDialogContent.vue', () => {
       },
     })
 
-    expect(wrapper.text()).toContain(`Your instance will stay online while we are reviewing your submission`)
+    expect(wrapper.text()).toContain('Your instance will stay online while we are reviewing your submission')
     expect(wrapper.text()).not.toContain('will be taken offline')
   })
 })
