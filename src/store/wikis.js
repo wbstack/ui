@@ -199,9 +199,15 @@ const actions = {
     commit('wikis_request')
     return api.myWikis()
       .then(myWikisResponse => {
+        for (const wiki of myWikisResponse.wikis) {
+          if (typeof wiki.is_offline !== 'boolean') {
+            throw new Error('Wiki ' + wiki.domain + ' status from API response is invalid or missing')
+          }
+        }
         commit('wikis_success', myWikisResponse)
       })
-      .catch(() => {
+      .catch(error => {
+        console.error(error)
         commit('wikis_error')
       })
   },
