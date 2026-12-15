@@ -4,10 +4,10 @@
     <v-card-text v-if="!hasPendingReview">
       Under our <ExternalLink url="/hosting-policy">hosting policy</ExternalLink>, Wikibases are temporary by default. Unless submitted for review, your Wikibase <strong>{{ wikiDomain }}</strong> will be taken offline on {{ formattedActiveFromDate }}. If you want to keep it online, please <ExternalLink :url="`/wikis/manage/${this.wikiId}/review`">submit it for review</ExternalLink>.
     </v-card-text>
-    <v-card-text v-else-if="hasPendingReview && !isSuspended">
+    <v-card-text v-else-if="hasPendingReview && !isOffline">
       Your instance will stay online while we are reviewing your submission. We will contact you about the outcome.
     </v-card-text>
-    <v-card-text v-else-if="hasPendingReview && isSuspended">
+    <v-card-text v-else-if="hasPendingReview && isOffline">
       Your instance will stay offline until the committee begins reviewing your submission. We will contact you about the outcome.
     </v-card-text>
     <v-divider />
@@ -37,6 +37,10 @@ export default {
     isSuspended: {
       type: Boolean,
       required: false,
+    },
+    isOffline: {
+      type: Boolean,
+      required: true,
     },
     formattedActiveFromDate: {
       type: String,

@@ -2,58 +2,71 @@
   <div>
     <div>
       {{wikiTitle}}
-      <v-hover v-slot="{ hover }">
-        <v-chip
-          v-if="!isSuspended && !hasPendingReview"
-          @click="expandDialog = true"
-          class="ml-3 px-2"
-          color="warning"
-          :outlined="!hover"
-          small
-        >
-          <v-icon class="mr-1" small>mdi-clock-outline</v-icon>
-          Expiring soon
-        </v-chip>
-        <v-chip
-          v-else-if="isSuspended && hasPendingReview"
-          @click="expandDialog = true"
-          class="ml-3 px-2"
-          color="grey"
-          :outlined="!hover"
-          small
-        >
-          <v-icon class="mr-1" small>mdi-cloud-off-outline</v-icon>
-          Offline
-        </v-chip>
-        <v-chip
-          v-else-if="isSuspended && !hasPendingReview"
-          @click="expandDialog = true"
-          class="ml-3 px-2"
-          color="grey"
-          :outlined="!hover"
-          small
-        >
-          <v-icon class="mr-1" small>mdi-cloud-off-outline</v-icon>
-          Expired
-        </v-chip>
-        <v-chip
-          v-else
-          @click="expandDialog = true"
-          class="ml-3 px-2"
-          color="primary"
-          :outlined="!hover"
-          small
-        >
-          <v-icon class="mr-1" small>mdi-clock-outline</v-icon>
-          Pending review
-        </v-chip>
+      <v-hover v-if="suspensionActiveFrom || hasPendingReview" v-slot="{ hover }">
+        <span>
+          <v-chip
+            v-if="!isSuspended && !hasPendingReview"
+            @click="expandDialog = true"
+            class="ml-3 px-2"
+            color="warning"
+            :outlined="!hover"
+            small
+          >
+            <v-icon class="mr-1" small>mdi-clock-outline</v-icon>
+            Expiring soon
+          </v-chip>
+          <v-chip
+            v-else-if="isSuspended && hasPendingReview && isOffline"
+            @click="expandDialog = true"
+            class="ml-3 px-2"
+            color="grey"
+            :outlined="!hover"
+            small
+          >
+            <v-icon class="mr-1" small>mdi-cloud-off-outline</v-icon>
+            {{ suspensionReason === 'automatic_expiry' ? 'Expired' : 'Offline' }}
+          </v-chip>
+          <v-chip
+            v-else-if="isSuspended && !hasPendingReview"
+            @click="expandDialog = true"
+            class="ml-3 px-2"
+            color="grey"
+            :outlined="!hover"
+            small
+          >
+            <v-icon class="mr-1" small>mdi-cloud-off-outline</v-icon>
+            Expired
+          </v-chip>
+          <v-chip
+            v-else
+            @click="expandDialog = true"
+            class="ml-3 px-2"
+            color="primary"
+            :outlined="!hover"
+            small
+          >
+            <v-icon class="mr-1" small>mdi-clock-outline</v-icon>
+            Pending review
+          </v-chip>
+          <v-chip
+            v-if="isSuspended && hasPendingReview && isOffline && suspensionReason === 'automatic_expiry'"
+            @click="expandDialog = true"
+            class="ml-3 px-2"
+            color="primary"
+            :outlined="!hover"
+            small
+          >
+            <v-icon class="mr-1" small>mdi-clock-outline</v-icon>
+            Pending review
+          </v-chip>
+        </span>
       </v-hover>
     </div>
-    <div v-if="!hasPendingReview && !isSuspended" class="mt-2">
+    <div v-if="suspensionActiveFrom && !hasPendingReview && !isSuspended" class="mt-2">
       <span class="warning--text body-2">Will expire on {{ formattedActiveFromDate }}</span>
     </div>
-    <div v-else-if="hasPendingReview && isSuspended" class="mt-2">
-      <span class="grey--text body-2">Offline since {{ formattedActiveFromDate }}</span>
+    <div v-else-if="hasPendingReview && isSuspended && isOffline" class="mt-2">
+      <span class="grey--text body-2">{{ suspensionReason === 'automatic_expiry' ? 'Expired on' : 'Offline since' }} {{ formattedActiveFromDate }}</span>
     </div>
     <div v-else-if="!hasPendingReview && isSuspended" class="mt-2">
       <span class="grey--text body-2">Expired on {{ formattedActiveFromDate }}</span>
@@ -65,6 +78,7 @@
         :wikiDomain="wikiDomain"
         :wikiId="wikiId"
         :isSuspended="isSuspended"
+        :isOffline="isOffline"
         @close="expandDialog=false" />
     </v-dialog>
   </div>
@@ -99,9 +113,17 @@ export default {
       type: Boolean,
       required: false,
     },
-    reviewSubmittedBeforeExpiry: {
-      type: Boolean,
+    suspensionReason: {
+      type: String,
       required: false,
+    },
+    isSuspended: {
+      type: Boolean,
+      required: true,
+    },
+    isOffline: {
+      type: Boolean,
+      required: true,
     },
   },
   computed: {
@@ -111,10 +133,6 @@ export default {
         'en-GB',
         { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' },
       )
-    },
-    isSuspended () {
-      const date = new Date(this.suspensionActiveFrom)
-      return date <= (new Date())
     },
   },
   data () {
