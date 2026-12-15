@@ -25,10 +25,11 @@
                     :wikiTitle="wiki.sitename"
                     :wikiDomain="wiki.domain"
                     :wikiId="wiki.id"
-                    :suspensionReason="wiki.latest_suspension.reason"
-                    :suspensionActiveFrom="wiki.latest_suspension.active_from"
+                    :suspensionReason="(wiki.latest_suspension || {}).reason"
+                    :suspensionActiveFrom="(wiki.latest_suspension || {}).active_from"
+                    :isSuspended="!!(wiki.latest_suspension || {}).is_active"
+                    :isOffline="wiki.is_offline"
                     :hasPendingReview="wiki.has_pending_review"
-                    :reviewSubmittedBeforeExpiry="wiki.review_submitted_on_time"
                   />
                 </v-list-item-content>
 
@@ -57,8 +58,9 @@
                     :wikiId="wiki.id"
                     :suspensionReason="wiki.latest_suspension.reason"
                     :suspensionActiveFrom="wiki.latest_suspension.active_from"
+                    :isSuspended="wiki.latest_suspension.is_active"
+                    :isOffline="wiki.is_offline"
                     :hasPendingReview="wiki.has_pending_review"
-                    :reviewSubmittedBeforeExpiry="wiki.review_submitted_on_time"
                   />
                 </v-list-item-content>
 
@@ -115,13 +117,13 @@ export default {
 
     activeWikis () {
       return this.wikis.filter((wiki) => {
-        return !wiki.latest_suspension.is_active
+        return !wiki.is_offline
       })
     },
 
     suspendedWikis () {
       return this.wikis.filter((wiki) => {
-        return wiki.latest_suspension.is_active
+        return wiki.is_offline
       })
     },
   },
