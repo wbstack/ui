@@ -77,7 +77,6 @@
         :formattedActiveFromDate="formattedActiveFromDate"
         :wikiDomain="wikiDomain"
         :wikiId="wikiId"
-        :isSuspended="isSuspended"
         :isOffline="isOffline"
         @close="expandDialog=false" />
     </v-dialog>

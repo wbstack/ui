@@ -39,7 +39,6 @@ describe('WikiDashboardListElement.vue', () => {
 
     expect(wrapper.text()).toContain('Pending review')
     expect(wrapper.text()).not.toContain('Offline')
-    expect(wrapper.findComponent({ name: 'WikiDashboardListDialog' }).props('isSuspended')).toBe(true)
     expect(wrapper.findComponent({ name: 'WikiDashboardListDialog' }).props('isOffline')).toBe(false)
   })
 
