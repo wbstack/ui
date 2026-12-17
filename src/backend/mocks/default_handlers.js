@@ -5,6 +5,7 @@ let lastWikiId = (myWikis.length && myWikis[myWikis.length - 1].id) || 0
 let user = makeUser()
 let getEntityImportCalledTimes = 0
 const questionnaires = {} // persist submissions locally
+const reviewSubmissions = {} // persist review submissions locally
 
 function makeUser (email = 'test@local') {
   return {
@@ -376,16 +377,39 @@ export const handlers = [
   }),
 
   http.get('/api/v1/wikis/:wikiId/questionnaire', ({ params }) => {
+    const hasPendingSubmission = reviewSubmissions[params.wikiId]?.length > 0
+    const questionnaire = questionnaires[params.wikiId] ?? { response: null, consent_given: false, is_complete: false, can_be_edited: true }
+    questionnaire.can_be_edited = !hasPendingSubmission
+
     return Response.json({
-      data: questionnaires[params.wikiId] ?? { response: null, consent_given: false, is_complete: false, can_be_edited: true },
+      data: questionnaire,
     })
   }),
 
   http.post('/api/v1/wikis/:wikiId/questionnaire', async ({ params, request }) => {
+    const hasPendingSubmission = reviewSubmissions[params.wikiId]?.length > 0
     const { for_review: forReview, consent_given: consentGiven, ...response } = await request.json()
-    questionnaires[params.wikiId] = { response, consent_given: consentGiven, is_complete: !!consentGiven, can_be_edited: true }
+    questionnaires[params.wikiId] = { response, consent_given: consentGiven, is_complete: !!consentGiven, can_be_edited: !hasPendingSubmission }
     return Response.json({
       data: questionnaires[params.wikiId],
     })
+  }),
+
+  http.get('/api/v1/wikis/:wikiId/review_submissions', ({ params }) => {
+    const data = reviewSubmissions[params.wikiId] ?? []
+    return Response.json({ data })
+  }),
+
+  http.post('/api/v1/wikis/:wikiId/review_submissions', ({ params }) => {
+    reviewSubmissions[params.wikiId] ??= []
+    const list = reviewSubmissions[params.wikiId]
+    const submission = {
+      id: list.length + 1,
+      wiki_id: Number(params.wikiId),
+      created_at: new Date().toISOString(),
+      latest_action: { type: 'submitted' },
+    }
+    list.push(submission)
+    return Response.json({ data: submission, success: true })
   }),
 ]
