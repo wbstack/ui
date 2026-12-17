@@ -3,7 +3,7 @@
   <v-card>
     <v-card-title>Submit for review</v-card-title>
     <v-card-text v-if="this.questionnaire">
-      <v-alert type="info" text icon="mdi-information-outline">This instance is temporary. To keep it, submit it for review by the hosting policy review committee.</v-alert>
+      <v-alert type="info" text icon="mdi-information-outline">This Wikibase is temporary. To keep it, submit it for review by the hosting policy review committee.</v-alert>
 
       <v-alert type="success" text v-if="this.questionnaire.is_complete">
         <div class="alert--profile">
@@ -25,7 +25,7 @@
         </RequiredCheckbox>
 
         <RequiredCheckbox hide-details="auto">
-          I confirm that I intend to take further care of the instance and ensure its compliance with Wikibase
+          I confirm that I intend to take further care of the Wikibase and ensure its compliance with Wikibase
           Cloud policies, stay reachable or pass my responsibilities over to another manager with Terms of
           Use-based responsibility.
         </RequiredCheckbox>

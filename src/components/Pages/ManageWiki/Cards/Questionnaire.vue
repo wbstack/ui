@@ -11,7 +11,7 @@
       </v-alert>
 
       <v-alert type="info" text icon="mdi-information-outline">
-        Keeping your profile up to date helps people find and understand your Wikibase. This is also what the review committee reads when you submit this instance.
+        Keeping your profile up to date helps people find and understand your Wikibase. This is also what the review committee reads when you submit this Wikibase.
       </v-alert>
 
       <v-btn color="gray" v-if="!editing && questionnaire.can_be_edited" @click="edit">Edit Profile</v-btn>
@@ -68,7 +68,7 @@
           :placeholder="`Here are examples of the kind of information we are looking for:
 - I would like to publish a dataset, so I could build an application on top of it.
 - My community would like to collaboratively maintain a dataset on a topic of our interest.
-- I am teaching how to use Wikibase to a group of students and plan to use this instance to showcase its functionality.
+- I am teaching how to use Wikibase to a group of students and plan to use this Wikibase to showcase its functionality.
 - I am refining a dataset before importing it into Wikidata. It can be deleted once I’m done.
 - I am building a tool for data import into Wikibase and using this Wikibase as an experimentation ground.\n\n`"
           required
