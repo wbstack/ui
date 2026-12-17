@@ -53,11 +53,11 @@ const mutations = {
   wikis_request (state) {
     state.status = 'loading'
   },
-  wikis_success (state, myWikisResponse) {
+  wikis_success (state, wikisResponse) {
     state.status = 'success'
-    state.wikis = myWikisResponse.wikis
-    state.limit = myWikisResponse.limit
-    state.count = myWikisResponse.count
+    state.wikis = wikisResponse.wikis
+    state.limit = wikisResponse.limit
+    state.count = wikisResponse.count
   },
   wikis_error (state) {
     state.status = 'error'
@@ -198,10 +198,11 @@ const actions = {
   refreshWikis ({ commit, dispatch }) {
     commit('wikis_request')
     return api.myWikis()
-      .then(myWikisResponse => {
-        commit('wikis_success', myWikisResponse)
+      .then(wikisResponse => {
+        commit('wikis_success', wikisResponse)
       })
-      .catch(() => {
+      .catch(error => {
+        console.error(error)
         commit('wikis_error')
       })
   },

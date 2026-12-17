@@ -19,7 +19,38 @@
 
           <template v-else-if="wikisStatus === 'success'">
             <v-list>
-              <v-list-item v-for="wiki in wikis" :key="wiki.id" class="pl-0">
+              <v-list-item v-for="wiki in activeWikis" :key="wiki.id" class="pl-0">
+                <v-list-item-content>
+                  <WikiDashboardListElement
+                    :wikiTitle="wiki.sitename"
+                    :wikiDomain="wiki.domain"
+                    :wikiId="wiki.id"
+                    :suspensionReason="(wiki.latest_suspension || {}).reason"
+                    :suspensionActiveFrom="(wiki.latest_suspension || {}).active_from"
+                    :isSuspended="!!(wiki.latest_suspension || {}).is_active"
+                    :isOffline="wiki.is_offline"
+                    :hasPendingReview="wiki.has_pending_review"
+                  />
+                </v-list-item-content>
+
+                <v-list-item-action>
+                  <v-btn icon small :href="'//' + wiki.domain" target="_blank" aria-label="Open wiki">
+                    <v-icon>mdi-home</v-icon>
+                  </v-btn>
+                </v-list-item-action>
+
+                <v-list-item-action>
+                  <v-btn icon small :to="{ name: 'TabSettingsProfileInner', params: { id: wiki.id } }" aria-label="Manage Wiki">
+                    <v-icon>mdi-cog</v-icon>
+                  </v-btn>
+                </v-list-item-action>
+              </v-list-item>
+            </v-list>
+
+            <v-divider v-if="activeWikis.length && suspendedWikis.length"></v-divider>
+
+            <v-list>
+              <v-list-item v-for="wiki in suspendedWikis" :key="wiki.id" class="pl-0">
                 <v-list-item-content>
                   <WikiDashboardListElement
                     :wikiTitle="wiki.sitename"
@@ -27,6 +58,8 @@
                     :wikiId="wiki.id"
                     :suspensionReason="wiki.latest_suspension.reason"
                     :suspensionActiveFrom="wiki.latest_suspension.active_from"
+                    :isSuspended="wiki.latest_suspension.is_active"
+                    :isOffline="wiki.is_offline"
                     :hasPendingReview="wiki.has_pending_review"
                   />
                 </v-list-item-content>
@@ -81,6 +114,18 @@ export default {
       'wikiLimit',
       'wikisStatus',
     ]),
+
+    activeWikis () {
+      return this.wikis.filter((wiki) => {
+        return !wiki.is_offline
+      })
+    },
+
+    suspendedWikis () {
+      return this.wikis.filter((wiki) => {
+        return wiki.is_offline
+      })
+    },
   },
   created () {
     this.$store.dispatch('refreshWikis')
