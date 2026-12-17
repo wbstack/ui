@@ -7,7 +7,7 @@
             <v-list-item two-line>
                 <v-list-item-content>
                     <v-list-item-title><v-chip>Submitted</v-chip> Submitted {{(new Date(submittedDate)).toISOString().substring(0,10)}} </v-list-item-title>
-                    <v-list-item-subtitle>Your instance will stay online while we are reviewing your submission. We will contact you about the outcome. </v-list-item-subtitle>
+                    <v-list-item-subtitle>We will contact you about the outcome. </v-list-item-subtitle>
                 </v-list-item-content>
             </v-list-item>
         </v-list>
