@@ -48,18 +48,22 @@
             <v-icon class="mr-1" small>mdi-clock-outline</v-icon>
             Pending review
           </v-chip>
-          <v-chip
-            v-if="isSuspended && hasPendingReview && isOffline && suspensionReason === 'automatic_expiry'"
-            @click="expandDialog = true"
-            class="ml-3 px-2"
-            color="primary"
-            :outlined="!hover"
-            small
-          >
-            <v-icon class="mr-1" small>mdi-clock-outline</v-icon>
-            Pending review
-          </v-chip>
         </span>
+      </v-hover>
+      <v-hover
+        v-if="isSuspended && hasPendingReview && isOffline && suspensionReason === 'automatic_expiry'"
+        v-slot="{ hover }"
+      >
+        <v-chip
+          @click="expandDialog = true"
+          class="ml-3 px-2"
+          color="primary"
+          :outlined="!hover"
+          small
+        >
+          <v-icon class="mr-1" small>mdi-clock-outline</v-icon>
+          Pending review
+        </v-chip>
       </v-hover>
     </div>
     <div v-if="suspensionActiveFrom && !hasPendingReview && !isSuspended" class="mt-2">
