@@ -199,19 +199,6 @@ const actions = {
     commit('wikis_request')
     return api.myWikis()
       .then(wikisResponse => {
-        wikisResponse.wikis = wikisResponse.wikis.map(function (wiki) {
-          var isOffline
-          if (typeof wiki.is_offline === 'boolean') {
-            isOffline = wiki.is_offline
-          } else {
-            isOffline = Boolean(
-              wiki.latest_suspension && wiki.latest_suspension.is_active,
-            )
-          }
-          return Object.assign({}, wiki, {
-            is_offline: isOffline,
-          })
-        })
         commit('wikis_success', wikisResponse)
       })
       .catch(error => {
