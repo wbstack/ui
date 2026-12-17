@@ -9,7 +9,7 @@ describe('WikiDashboardListDialogContent.vue', () => {
     wikiId: 1,
   }
 
-  it('renders only the expiry message when there is no pending review', () => {
+  it('renders the expired message when the wiki is offline with no pending review', () => {
     const wrapper = shallowMount(WikiDashboardListDialogContent, {
       propsData: {
         ...propsData,
