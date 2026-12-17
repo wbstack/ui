@@ -162,10 +162,8 @@ export const getEntityImports = async ({ wikiId }) => {
   return data
 }
 
-export const submitReview = async ({ wikiId, additionalInformation }) => {
-  const { data: { data } } = await axios.post(`/v1/wikis/${wikiId}/review_submissions`, {
-    additional_information: additionalInformation,
-  })
+export const submitReview = async ({ wikiId }) => {
+  const { data: { data } } = await axios.post(`/v1/wikis/${wikiId}/review_submissions`)
   return data
 }
 
