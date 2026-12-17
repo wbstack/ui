@@ -1,8 +1,9 @@
 <template>
   <v-main>
     <v-container>
-      <ReviewSubmission v-if="reviews.length === 0" :wiki-id="id"/>
+      <ReviewSubmission v-if="reviews.length === 0" :wiki-id="id" :message-ref="this.$refs.message"/>
       <ReviewsView v-if="reviews.length > 0" :submittedDate="reviews[0].created_at"></ReviewsView>
+      <Message ref="message" />
     </v-container>
   </v-main>
 </template>
@@ -10,10 +11,12 @@
 <script>
 import ReviewSubmission from '../Cards/ReviewSubmission.vue'
 import ReviewsView from '../Cards/ReviewsView.vue'
+import Message from '@/components/Components/Message.vue'
 
 export default {
   name: 'Review',
   components: {
+    Message,
     ReviewSubmission,
     ReviewsView,
   },
