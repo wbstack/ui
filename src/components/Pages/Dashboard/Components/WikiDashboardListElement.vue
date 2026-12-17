@@ -6,7 +6,7 @@
         <span>
           <v-chip
             v-if="!isSuspended && !hasPendingReview"
-            @click="expandDialog = true"
+            @click="openDialog()"
             class="ml-3 px-2"
             color="warning"
             :outlined="!hover"
@@ -17,7 +17,7 @@
           </v-chip>
           <v-chip
             v-else-if="isSuspended && hasPendingReview && isOffline"
-            @click="expandDialog = true"
+            @click="openDialog()"
             class="ml-3 px-2"
             color="grey"
             :outlined="!hover"
@@ -28,7 +28,7 @@
           </v-chip>
           <v-chip
             v-else-if="isSuspended && !hasPendingReview"
-            @click="expandDialog = true"
+            @click="openDialog()"
             class="ml-3 px-2"
             color="grey"
             :outlined="!hover"
@@ -39,7 +39,7 @@
           </v-chip>
           <v-chip
             v-else
-            @click="expandDialog = true"
+            @click="openDialog()"
             class="ml-3 px-2"
             color="primary"
             :outlined="!hover"
@@ -55,7 +55,7 @@
         v-slot="{ hover }"
       >
         <v-chip
-          @click="expandDialog = true"
+          @click="openDialog(true)"
           class="ml-3 px-2"
           color="primary"
           :outlined="!hover"
@@ -82,6 +82,8 @@
         :wikiDomain="wikiDomain"
         :wikiId="wikiId"
         :isOffline="isOffline"
+        :showPendingReview="showPendingReview"
+        :showExpired="isSuspended && isOffline && suspensionReason === 'automatic_expiry' && !showPendingReview"
         @close="expandDialog=false" />
     </v-dialog>
   </div>
@@ -141,7 +143,14 @@ export default {
   data () {
     return {
       expandDialog: false,
+      showPendingReview: false,
     }
+  },
+  methods: {
+    openDialog (showPendingReview = false) {
+      this.showPendingReview = showPendingReview
+      this.expandDialog = true
+    },
   },
 }
 </script>

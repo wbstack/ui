@@ -14,12 +14,12 @@ describe('WikiDashboardListDialogContent.vue', () => {
       propsData: {
         ...propsData,
         hasPendingReview: false,
-        isOffline: false,
+        isOffline: true,
       },
     })
 
     expect(wrapper.text()).toContain(
-      `your Wikibase ${propsData.wikiDomain} will be taken offline on ${propsData.formattedActiveFromDate}`,
+      `Your Wikibase ${propsData.wikiDomain} was not submitted for review within 3 months of creation and was taken offline.`,
     )
     expect(wrapper.text()).not.toContain('is expecting a review')
   })
@@ -46,12 +46,31 @@ describe('WikiDashboardListDialogContent.vue', () => {
     expect(wrapper.text()).not.toContain('stay offline')
   })
 
-  it('shows the offline message while a review is waiting', () => {
+  it('shows the expired message when its pill is selected while a review is waiting', () => {
     const wrapper = shallowMount(WikiDashboardListDialogContent, {
-      propsData: { ...propsData, hasPendingReview: true, isOffline: true },
+      propsData: { ...propsData, hasPendingReview: true, isOffline: true, showExpired: true },
     })
 
     expect(wrapper.text()).toContain('was taken offline')
     expect(wrapper.text()).toContain('Once your application is picked up for review')
+    expect(wrapper.text()).toContain('Wikibase Suite')
+    expect(wrapper.text()).not.toContain('is expecting a review')
+  })
+
+  it('shows the pending review message for the selected pill when offline', () => {
+    const wrapper = shallowMount(WikiDashboardListDialogContent, {
+      propsData: { ...propsData, hasPendingReview: true, isOffline: true, showPendingReview: true },
+    })
+
+    expect(wrapper.text()).toContain(`Your Wikibase ${propsData.wikiDomain} is expecting a review. Once your application is picked up, we will temporarily restore your Wikibase so you can address any outstanding issues before it goes through compliance review.`)
+    expect(wrapper.text()).not.toContain('submit it for review')
+  })
+
+  it('keeps the existing message for other offline cases', () => {
+    const wrapper = shallowMount(WikiDashboardListDialogContent, {
+      propsData: { ...propsData, hasPendingReview: true, isOffline: true },
+    })
+
+    expect(wrapper.text()).toContain(`your Wikibase ${propsData.wikiDomain} will be taken offline on ${propsData.formattedActiveFromDate}`)
   })
 })

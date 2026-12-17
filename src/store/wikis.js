@@ -53,11 +53,11 @@ const mutations = {
   wikis_request (state) {
     state.status = 'loading'
   },
-  wikis_success (state, myWikisResponse) {
+  wikis_success (state, wikisResponse) {
     state.status = 'success'
-    state.wikis = myWikisResponse.wikis
-    state.limit = myWikisResponse.limit
-    state.count = myWikisResponse.count
+    state.wikis = wikisResponse.wikis
+    state.limit = wikisResponse.limit
+    state.count = wikisResponse.count
   },
   wikis_error (state) {
     state.status = 'error'
@@ -198,13 +198,21 @@ const actions = {
   refreshWikis ({ commit, dispatch }) {
     commit('wikis_request')
     return api.myWikis()
-      .then(myWikisResponse => {
-        for (const wiki of myWikisResponse.wikis) {
-          if (typeof wiki.is_offline !== 'boolean') {
-            throw new Error('Wiki ' + wiki.domain + ' status from API response is invalid or missing')
+      .then(wikisResponse => {
+        wikisResponse.wikis = wikisResponse.wikis.map(function (wiki) {
+          var isOffline
+          if (typeof wiki.is_offline === 'boolean') {
+            isOffline = wiki.is_offline
+          } else {
+            isOffline = Boolean(
+              wiki.latest_suspension && wiki.latest_suspension.is_active,
+            )
           }
-        }
-        commit('wikis_success', myWikisResponse)
+          return Object.assign({}, wiki, {
+            is_offline: isOffline,
+          })
+        })
+        commit('wikis_success', wikisResponse)
       })
       .catch(error => {
         console.error(error)
