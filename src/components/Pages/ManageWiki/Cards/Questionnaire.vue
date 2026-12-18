@@ -148,7 +148,7 @@ Perspectives or histories that existing institutions (academia, museums, encyclo
 
         <v-divider></v-divider>
 
-        <v-alert type="warning" text class="mb-0">
+        <v-alert type="warning" text class="mb-0" icon="mdi-alert-outline">
           Please avoid sharing any personal or sensitive information. This information will be visible to WMDE employees and external members of the review committee.
         </v-alert>
 
