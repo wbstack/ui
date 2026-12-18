@@ -14,6 +14,7 @@
       :value="value"
       @input="$emit('input', $event)"
       v-bind="$attrs"
+      :row-height="20"
     ></v-textarea>
     <v-sheet v-else color="grey lighten-3 pa-4" rounded>
       <pre class="text-body-2" v-if="value">{{ value }}</pre>
@@ -41,4 +42,9 @@ export default {
 </script>
 
 <style lang="css" scoped>
+.v-textarea :deep(textarea) {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  letter-spacing: 0.0178571429em;
+}
 </style>
