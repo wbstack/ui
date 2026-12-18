@@ -2,25 +2,22 @@
     <v-card>
       <v-card-title>Your submissions</v-card-title>
       <v-card-text>
-        <v-list outlined rounded>
-          <v-list-item
-            v-for="review in reviews"
-            :key="review.id"
-            two-line
-          >
-            <v-list-item-content>
-              <v-list-item-title class="review__title">
-                <span>
-                  Submission from {{ formatDate(review.created_at)}}
-                </span>
-                <ReviewSubmissionStatus :status="review.latest_action.type"/>
-              </v-list-item-title>
-              <div class="review__action" v-if="review.latest_action.type === 'submitted'">
-                <v-btn color="error" outlined elevation="0" small @click="cancelReview = review">Cancel</v-btn>
-              </div>
-            </v-list-item-content>
-          </v-list-item>
-        </v-list>
+        <v-card
+          v-for="(review, index) in reviews"
+          :key="review.id"
+          outlined
+          :class="index > 0 ? 'mt-4' : null"
+        >
+          <v-card-title class="review__title">
+            <span>
+                Submission from {{ formatDate(review.created_at)}}
+              </span>
+            <ReviewSubmissionStatus :status="review.latest_action.type"/>
+          </v-card-title>
+          <v-card-actions v-if="review.latest_action.type === 'submitted'">
+            <v-btn color="error" text small @click="cancelReview = review">Cancel</v-btn>
+          </v-card-actions>
+        </v-card>
       </v-card-text>
 
       <v-dialog v-model="showCancelDialog" width="300">
@@ -90,9 +87,5 @@ export default {
 .review__title span:first-child {
   font-size: 1.125rem;
   font-weight: 500;
-}
-
-.review__action {
-  margin-block-start: 10px;
 }
 </style>
