@@ -80,7 +80,7 @@ export default {
 <style lang="css" scoped>
 .review__title {
   display: flex;
-  flex-flow: row wrap-reverse;
+  flex-flow: row wrap;
   row-gap: 10px;
   column-gap: 16px;
   align-items: center;
