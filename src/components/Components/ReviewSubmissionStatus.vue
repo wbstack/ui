@@ -1,5 +1,5 @@
 <template>
-  <v-chip outlined pill small :color="color">
+  <v-chip outlined pill small :color="color" class="pill--status">
     <v-icon small left>{{ icon }}</v-icon>
     {{ label }}
   </v-chip>
@@ -56,4 +56,7 @@ export default {
 </script>
 
 <style lang="css" scoped>
+.pill--status:hover::before {
+  opacity: 0;
+}
 </style>
